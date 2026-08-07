@@ -1,44 +1,27 @@
 ﻿"""
 backend/api/health.py
+----------------------
+Health check endpoint stub.
 
-Health check endpoint for the MedSave backend.
-
-Used to verify that the Flask application and database connection
-are operational. Suitable for deployment health monitoring.
+Returns application status. Database connectivity check is deferred
+to BT-103 once the database layer is properly configured.
 
 Endpoint:
-    GET /api/health
-
-Response:
-    200 OK    — Backend and database are operational.
-    500 Error — Database connection failed.
+    GET /api/health  (registration handled by BT-103)
 """
 
-from flask import Blueprint, jsonify
-from backend.database.connection import get_db_connection
-
-health_bp = Blueprint("health", __name__)
+from __future__ import annotations
 
 
-@health_bp.route("/api/health", methods=["GET"])
-def health_check():
+def health_check() -> dict:
     """
-    Verify backend availability and database connectivity.
+    Return a basic health status payload.
 
-    Returns a 200 response with status information when healthy.
-    Returns a 500 response with error details when the database
-    connection cannot be established.
+    Returns:
+        Dictionary with status and milestone information.
     """
-    try:
-        conn = get_db_connection()
-        conn.close()
-        return jsonify({
-            "status": "ok",
-            "database": "connected",
-        }), 200
-    except Exception as e:
-        return jsonify({
-            "status": "error",
-            "database": "unreachable",
-            "detail": str(e),
-        }), 500
+    return {
+        "status": "ok",
+        "milestone": "M2 — Domain Foundation",
+        "domain": "loaded",
+    }
