@@ -52,3 +52,10 @@ class AssessmentRepository:
             total_score=model.total_score, risk_level=RiskLevel(model.risk_level),
             generated_at=model.generated_at,
         )
+
+
+    def get_all(self) -> list:
+        """Return all risk assessments."""
+        from backend.database.models import RiskAssessmentModel
+        models = self._session.query(RiskAssessmentModel).all()
+        return [self._to_entity(m) for m in models]

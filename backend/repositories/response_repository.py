@@ -47,3 +47,10 @@ class ResponseRepository:
             id=model.id, session_id=model.session_id,
             question_id=model.question_id, answer=model.answer, score=model.score,
         )
+
+
+    def get_all(self) -> list:
+        """Return all patient responses."""
+        from backend.database.models import PatientResponseModel
+        models = self._session.query(PatientResponseModel).all()
+        return [self._to_entity(m) for m in models]

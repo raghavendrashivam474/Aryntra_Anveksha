@@ -67,3 +67,10 @@ class ScreeningRepository:
             overall_score=model.overall_score,
             risk_level=risk_level,
         )
+
+
+    def get_all(self) -> list:
+        """Return all screening sessions."""
+        from backend.database.models import ScreeningSessionModel
+        models = self._session.query(ScreeningSessionModel).all()
+        return [self._to_entity(m) for m in models]

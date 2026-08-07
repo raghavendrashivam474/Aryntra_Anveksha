@@ -54,3 +54,10 @@ class RecommendationRepository:
             title=model.title, description=model.description,
             priority=RecommendationPriority(model.priority),
         )
+
+
+    def get_all(self) -> list:
+        """Return all recommendations."""
+        from backend.database.models import RecommendationModel
+        models = self._session.query(RecommendationModel).all()
+        return [self._to_entity(m) for m in models]
