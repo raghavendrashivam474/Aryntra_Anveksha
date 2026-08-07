@@ -1,12 +1,21 @@
-﻿# AI Health Screening System — Python Dependencies
+# AI Health Screening System � Python Dependencies
 # =================================================
 
 # Core
 python-dotenv==1.0.1
 
-# Data validation — used by core/config/settings.py and backend/schemas/
+# Data validation
 pydantic==2.11.4
+
+# Web framework
+fastapi==0.115.12
+uvicorn==0.34.2
+
+# Database
+sqlalchemy==2.0.40
 
 # Testing
 pytest==8.3.5
 pytest-cov==6.1.0
+pytest-asyncio==0.26.0
+httpx==0.28.1
