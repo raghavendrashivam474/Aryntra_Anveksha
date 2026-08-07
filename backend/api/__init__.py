@@ -1,15 +1,11 @@
-﻿"""
-backend/api
------------
-API layer for the AI Health Screening System.
+from __future__ import annotations
+from backend.api.health import router as health_router
+from backend.api.patient import router as patient_router
+from backend.api.screening import router as screening_router
+from backend.api.question import router as question_router
+from backend.api.response import router as response_router
 
-Current milestone: M2 — Domain Foundation.
-REST endpoints are not implemented yet (BT-103).
-
-Only the health check blueprint exists at this stage.
-Additional blueprints will be registered in BT-103.
-"""
-
-from backend.api.health import health_bp
-
-__all__ = ["health_bp"]
+__all__ = [
+    "health_router", "patient_router", "screening_router",
+    "question_router", "response_router",
+]
