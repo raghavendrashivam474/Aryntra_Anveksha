@@ -22,3 +22,15 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local database
+backend/database/*.db
+
+# Temporary scripts
+fix.py
+fix2.py
+write_files.py
+write_report.py
+
+# Temporary outputs
+test_results.txt
