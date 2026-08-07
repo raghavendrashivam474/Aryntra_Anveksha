@@ -1,8 +1,8 @@
-# BT-104 Implementation Report
+﻿# BT-104 Implementation Report
 
 ## Project
 
-**Project:** PS25095 — AI Health Screening System
+**Project:** PS25095 — Aryntra Anveksha
 
 **Sprint:** Sprint 1
 
@@ -375,7 +375,7 @@ AI functionality is introduced through dedicated domain objects, preserving clea
 
 BT-104 completes the AI capability for the Phase 1 core backend.
 
-The AI Health Screening System now supports:
+The Aryntra Anveksha now supports:
 
 - deterministic health screening
 - AI-assisted assessment

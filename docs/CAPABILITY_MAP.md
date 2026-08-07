@@ -1,8 +1,8 @@
-﻿# AI Health Screening System Capability Map
+﻿# Aryntra Anveksha Capability Map
 
 **Version:** v0.1.0
 
-This document tracks every reusable engineering capability extracted into AI Health Screening System.
+This document tracks every reusable engineering capability extracted into Aryntra Anveksha.
 
 ---
 
@@ -53,7 +53,7 @@ This document tracks every reusable engineering capability extracted into AI Hea
 
 | Capability | Source | Status | Notes |
 |------------|--------|--------|-------|
-| Repository Structure | AI Health Screening System | 🟢 | Standard layout |
+| Repository Structure | Aryntra Anveksha | 🟢 | Standard layout |
 | README Template | Planned | 🔵 | Pending |
 | Git Ignore | Planned | 🔵 | Pending |
 | License Template | Planned | 🔵 | Pending |
@@ -74,3 +74,4 @@ These capabilities are expected to be extracted from future Aryntra projects.
 - Vector Store
 - RAG Framework
 - Plugin System
+

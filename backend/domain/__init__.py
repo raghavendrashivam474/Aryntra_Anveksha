@@ -1,7 +1,7 @@
 ﻿"""
 backend/domain
 --------------
-Healthcare domain model for the AI Health Screening System.
+Healthcare domain model for the Aryntra Anveksha.
 
 This package defines the core entities the application understands.
 No API logic, no AI inference, and no persistence live here.
@@ -76,3 +76,4 @@ __all__ = [
     "RISK_THRESHOLD_LOW_MAX",
     "RISK_THRESHOLD_MEDIUM_MAX",
 ]
+

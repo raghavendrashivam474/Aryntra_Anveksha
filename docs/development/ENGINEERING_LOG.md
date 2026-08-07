@@ -1,4 +1,4 @@
----
+﻿---
 
 # BT-102 — Domain Foundation
 
@@ -9,7 +9,7 @@
 
 ## Objective
 
-Establish the healthcare domain model for the AI Health Screening System.
+Establish the healthcare domain model for the Aryntra Anveksha.
 
 This milestone introduces the application's core business entities while remaining completely independent of infrastructure concerns such as databases, REST APIs, and AI inference.
 

@@ -1,8 +1,8 @@
-﻿# AI Health Screening System
+﻿# Aryntra Anveksha
 
 > AI-powered preventive health screening platform built for **Smart India Hackathon (SIH) 2025 — Problem Statement PS25095**.
 
-The AI Health Screening System is a production-oriented backend application that enables users to complete preventive health screenings through an intelligent questionnaire and receive deterministic health assessments enhanced with AI-generated explanations and personalized recommendations.
+The Aryntra Anveksha is a production-oriented backend application that enables users to complete preventive health screenings through an intelligent questionnaire and receive deterministic health assessments enhanced with AI-generated explanations and personalized recommendations.
 
 Built on top of the **Aryntra Starter** engineering framework, the project provides a modular, testable, and extensible architecture that separates healthcare domain logic from reusable engineering infrastructure.
 

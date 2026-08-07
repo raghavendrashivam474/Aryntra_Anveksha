@@ -1,4 +1,4 @@
-﻿# AI Health Screening System Manifest
+﻿# Aryntra Anveksha Manifest
 
 **Version:** v0.1.0
 **Status:** Draft
@@ -8,7 +8,7 @@
 
 # Vision
 
-AI Health Screening System is a reusable engineering foundation for building AI-powered backend systems.
+Aryntra Anveksha is a reusable engineering foundation for building AI-powered backend systems.
 
 It is **not** a product.
 
@@ -22,7 +22,7 @@ The objective is to eliminate repeated engineering effort while preserving clean
 
 # Philosophy
 
-A capability belongs in AI Health Screening System only if it is independent of any specific business domain.
+A capability belongs in Aryntra Anveksha only if it is independent of any specific business domain.
 
 Every included component should be reusable across multiple domains such as:
 
@@ -84,7 +84,7 @@ Starter should assume as little as possible about:
 
 # Included Capabilities
 
-The following capabilities are intended to become part of AI Health Screening System.
+The following capabilities are intended to become part of Aryntra Anveksha.
 
 ## Backend
 
@@ -212,4 +212,5 @@ Every extraction follows the same process.
 
 # Long-Term Goal
 
-AI Health Screening System should become the engineering foundation for future Aryntra products, enabling new repositories to begin with a proven, reusable architecture while allowing each product to implement its own domain-specific capabilities independently.
+Aryntra Anveksha should become the engineering foundation for future Aryntra products, enabling new repositories to begin with a proven, reusable architecture while allowing each product to implement its own domain-specific capabilities independently.
+

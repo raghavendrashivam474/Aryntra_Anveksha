@@ -1,7 +1,7 @@
 ﻿"""
 Rule Provider Interface
 
-Projects implementing AI Health Screening System should extend this module
+Projects implementing Aryntra Anveksha should extend this module
 with their own domain-specific deterministic rules.
 
 Examples:
@@ -23,3 +23,4 @@ class RuleProvider:
         raise NotImplementedError(
             "Projects should implement their own RuleProvider."
         )
+

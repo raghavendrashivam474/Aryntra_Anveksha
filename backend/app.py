@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 from fastapi import FastAPI
 from backend.database.base import Base
 from backend.database.connection import engine
@@ -9,7 +9,7 @@ from backend.api import (
 
 def create_app() -> FastAPI:
     application = FastAPI(
-        title="AI Health Screening System",
+        title="Aryntra Anveksha",
         description="Deterministic health screening API - M3 Screening Workflow",
         version="0.3.0",
     )
@@ -22,3 +22,4 @@ def create_app() -> FastAPI:
     return application
 
 app = create_app()
+

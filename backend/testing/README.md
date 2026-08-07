@@ -32,10 +32,11 @@ Business-specific tests remain inside consuming applications.
 
 
 
-Every reusable capability added to AI Health Screening System should include reusable tests.
+Every reusable capability added to Aryntra Anveksha should include reusable tests.
 
 
 
 Regression tests should accompany every framework bug fix.
+
 
 

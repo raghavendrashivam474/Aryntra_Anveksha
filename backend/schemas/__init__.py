@@ -1,7 +1,7 @@
 ﻿"""
 backend/schemas
 ---------------
-Pydantic schema layer for the AI Health Screening System.
+Pydantic schema layer for the Aryntra Anveksha.
 
 Schemas are the boundary between the outside world and the domain.
 They validate external input and serialise domain entities for output.
@@ -40,3 +40,4 @@ __all__ = [
     "RiskAssessmentSchema",
     "RecommendationSchema",
 ]
+

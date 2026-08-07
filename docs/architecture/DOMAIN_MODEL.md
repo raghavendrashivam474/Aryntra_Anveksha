@@ -1,4 +1,4 @@
-\# Domain Model — AI Health Screening System
+﻿\# Domain Model — Aryntra Anveksha
 
 
 
@@ -18,7 +18,7 @@
 
 
 
-The Domain Model defines the core healthcare concepts used throughout the AI Health Screening System.
+The Domain Model defines the core healthcare concepts used throughout the Aryntra Anveksha.
 
 
 
@@ -513,4 +513,5 @@ Upon completion of BT-102, the project will possess a complete healthcare domain
 
 
 This domain layer becomes the foundation for all future application logic while remaining independent of infrastructure concerns.
+
 
