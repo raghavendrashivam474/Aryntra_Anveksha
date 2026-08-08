@@ -1,0 +1,12 @@
+{
+  "scenario": "edge_case_no_responses",
+  "description": "Screening with no patient responses",
+  "deterministic_score": 0.0,
+  "deterministic_risk_level": "low",
+  "responses": [],
+  "expected_properties": {
+    "ai_available": true,
+    "insights_has_summary": true,
+    "risk_level_not_contradicted": true
+  }
+}

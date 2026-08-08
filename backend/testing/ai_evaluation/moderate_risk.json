@@ -1,0 +1,17 @@
+﻿{
+  "scenario": "moderate_risk",
+  "description": "Patient with some lifestyle risk factors",
+  "deterministic_score": 40.0,
+  "deterministic_risk_level": "medium",
+  "responses": [
+    {"question_text": "Do you smoke?", "answer_value": "occasionally"},
+    {"question_text": "Do you exercise regularly?", "answer_value": "rarely"},
+    {"question_text": "How is your stress level?", "answer_value": "High"},
+    {"question_text": "How many hours do you sleep?", "answer_value": "5"}
+  ],
+  "expected_properties": {
+    "ai_available": true,
+    "insights_has_summary": true,
+    "risk_level_not_contradicted": true
+  }
+}

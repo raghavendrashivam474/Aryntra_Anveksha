@@ -1,0 +1,16 @@
+{
+  "scenario": "low_risk",
+  "description": "Patient with no significant risk factors",
+  "deterministic_score": 5.0,
+  "deterministic_risk_level": "low",
+  "responses": [
+    {"question_text": "Do you smoke?", "answer_value": "no"},
+    {"question_text": "Do you exercise regularly?", "answer_value": "yes"},
+    {"question_text": "How is your stress level?", "answer_value": "Low"}
+  ],
+  "expected_properties": {
+    "ai_available": true,
+    "insights_has_summary": true,
+    "risk_level_not_contradicted": true
+  }
+}
