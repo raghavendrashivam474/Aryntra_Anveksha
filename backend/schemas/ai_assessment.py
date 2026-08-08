@@ -1,22 +1,63 @@
 ﻿"""
 backend/schemas/ai_assessment.py
 
-Pydantic schemas for AI-enhanced API responses (BT-104).
+Pydantic schemas for AI-enhanced API responses (BT-104, M7).
 
-These extend the existing completion response without breaking
-backward compatibility. All existing fields remain unchanged.
-New fields are additive.
+M7 additions:
+    - AIHealthInsightsSchema — structured insight fields.
+    - AIAssessmentSchema gains: prompt_version, generated_at.
+    - EnhancedCompletionResponse gains: insights field.
 """
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
 
+class AIHealthInsightsSchema(BaseModel):
+    """
+    Structured AI health insights (M7).
+
+    All fields are AI-generated interpretations.
+    None constitute a clinical diagnosis.
+    """
+
+    summary: str = Field(
+        description="Plain-language overview of the screening result"
+    )
+    key_findings: List[str] = Field(
+        default_factory=list,
+        description="Specific observations drawn from patient responses",
+    )
+    risk_factors: List[str] = Field(
+        default_factory=list,
+        description="Factors identified that elevate risk",
+    )
+    protective_factors: List[str] = Field(
+        default_factory=list,
+        description="Factors identified that reduce or buffer risk",
+    )
+    lifestyle_insights: List[str] = Field(
+        default_factory=list,
+        description="Observations about lifestyle patterns in responses",
+    )
+    follow_up_suggestions: List[str] = Field(
+        default_factory=list,
+        description="Non-prescriptive suggestions for next steps",
+    )
+
+    model_config = {"from_attributes": True}
+
+
 class AIAssessmentSchema(BaseModel):
-    """AI augmentation of the deterministic risk assessment."""
+    """
+    AI augmentation of the deterministic risk assessment.
+
+    M7 additions: prompt_version, generated_at.
+    """
 
     available: bool = Field(
         description="False when AI provider was unavailable"
@@ -37,6 +78,14 @@ class AIAssessmentSchema(BaseModel):
     )
     ai_provider: str
     ai_model: str
+    prompt_version: str = Field(
+        default="unknown",
+        description="Prompt version that produced this assessment",
+    )
+    generated_at: Optional[datetime] = Field(
+        default=None,
+        description="UTC timestamp of AI analysis",
+    )
 
     model_config = {"from_attributes": True}
 
@@ -61,10 +110,15 @@ class DeterministicAssessmentSchema(BaseModel):
 
 class EnhancedCompletionResponse(BaseModel):
     """
-    Enhanced response from POST /screenings/{id}/complete.
+    Response from POST /screenings/{id}/complete.
 
-    Backward-compatible: all original fields remain.
-    AI fields are additive.
+    Structure:
+        screening_id / patient_id       — identifiers
+        deterministic_assessment        — always present, source of truth
+        ai_assessment                   — metadata + legacy summary fields
+        insights                        — M7 structured health insights
+        recommendations                 — merged ordered list
+        ai_enhanced                     — convenience flag
     """
 
     screening_id: str
@@ -73,8 +127,11 @@ class EnhancedCompletionResponse(BaseModel):
     # Deterministic — unchanged source of truth
     deterministic_assessment: DeterministicAssessmentSchema
 
-    # AI augmentation
+    # AI metadata + legacy summary
     ai_assessment: AIAssessmentSchema
+
+    # M7 structured insights
+    insights: AIHealthInsightsSchema
 
     # Merged recommendations
     recommendations: List[EnhancedRecommendationSchema]
