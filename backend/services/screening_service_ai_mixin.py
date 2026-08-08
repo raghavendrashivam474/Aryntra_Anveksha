@@ -8,6 +8,11 @@ after the deterministic classification step.
 
 If AI analysis fails, deterministic results are used as fallback.
 The screening never fails due to AI issues.
+
+M7 changes:
+    - Populates AIHealthInsights from structured AIAnalysisResult fields.
+    - Passes insights into CombinedScreeningResult.
+    - Passes prompt_version and generated_at into AIAssessmentResult.
 """
 
 from __future__ import annotations
@@ -21,6 +26,7 @@ from backend.domain.ai_assessment import (
     AIAssessmentResult,
     CombinedScreeningResult,
 )
+from backend.domain.ai_insights import AIHealthInsights
 from backend.services.ai_service import AIAnalysisResult, AIService
 
 logger = logging.getLogger(__name__)
@@ -73,7 +79,7 @@ def build_combined_result(
         max_possible_score=max_possible_score,
     )
 
-    # Build AI assessment domain object
+    # Build AI assessment domain object and structured insights
     if ai_result.success:
         ai_assessment = AIAssessmentResult(
             ai_summary=ai_result.explanation,
@@ -83,6 +89,16 @@ def build_combined_result(
             ai_provider=ai_result.provider,
             ai_model=ai_result.model,
             available=True,
+            prompt_version=ai_result.prompt_version,
+            generated_at=ai_result.generated_at,
+        )
+        insights = AIHealthInsights(
+            summary=ai_result.summary or ai_result.explanation,
+            key_findings=ai_result.key_findings,
+            risk_factors=ai_result.risk_factors,
+            protective_factors=ai_result.protective_factors,
+            lifestyle_insights=ai_result.lifestyle_insights,
+            follow_up_suggestions=ai_result.follow_up_suggestions,
         )
     else:
         logger.warning(
@@ -91,6 +107,7 @@ def build_combined_result(
             ai_result.error,
         )
         ai_assessment = AIAssessmentResult.unavailable()
+        insights = AIHealthInsights.unavailable()
 
     # Merge recommendations
     recommendations = merge_recommendations(
@@ -105,4 +122,5 @@ def build_combined_result(
         deterministic_risk_level=deterministic_risk_level,
         ai_assessment=ai_assessment,
         recommendations=recommendations,
+        insights=insights,
     )
