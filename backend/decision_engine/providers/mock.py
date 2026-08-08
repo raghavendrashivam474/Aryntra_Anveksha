@@ -5,6 +5,12 @@ Mock AI provider for automated testing.
 
 Returns deterministic, configurable responses.
 Never makes network calls.
+
+M7 update:
+    Default response now includes all structured insight fields
+    (summary, key_findings, risk_factors, protective_factors,
+    lifestyle_insights, follow_up_suggestions) alongside the
+    existing legacy fields. All existing tests remain unaffected.
 """
 
 from __future__ import annotations
@@ -23,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_RESPONSE = json.dumps(
     {
+        # Legacy fields — required by existing parser and tests
         "explanation": (
             "Based on the submitted responses, the screening indicates "
             "a level of risk that warrants clinical attention."
@@ -43,6 +50,33 @@ _DEFAULT_RESPONSE = json.dumps(
             "lifestyle-related risk factors. Deterministic score aligns "
             "with AI analysis."
         ),
+
+        # M7 structured insight fields
+        "summary": (
+            "Your screening responses suggest some lifestyle-related risk "
+            "factors that may benefit from professional review."
+        ),
+        "key_findings": [
+            "Elevated stress levels reported across multiple responses.",
+            "Sleep duration appears below recommended guidelines.",
+            "Physical activity levels are lower than advisable.",
+        ],
+        "risk_factors": [
+            "Chronic stress may contribute to cardiovascular and metabolic risk.",
+            "Insufficient sleep is associated with a range of health impacts.",
+        ],
+        "protective_factors": [
+            "Patient engaged with the screening process, indicating health awareness.",
+        ],
+        "lifestyle_insights": [
+            "Stress and sleep patterns appear interconnected in the responses.",
+            "Low physical activity may be compounding other risk indicators.",
+        ],
+        "follow_up_suggestions": [
+            "Consider discussing stress management strategies with a healthcare professional.",
+            "A review of sleep habits with a qualified practitioner may be beneficial.",
+            "Explore options for increasing daily physical activity appropriate to your circumstances.",
+        ],
     }
 )
 

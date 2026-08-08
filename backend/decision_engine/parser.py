@@ -6,6 +6,14 @@ Parse and validate LLM output into typed domain objects.
 The LLM is instructed to return JSON. This module extracts,
 validates, and converts that JSON into structured results.
 Malformed or incomplete responses are rejected with clear errors.
+
+M7 changes:
+    - ParsedAIAssessment gains structured insight fields:
+      summary, key_findings, risk_factors, protective_factors,
+      lifestyle_insights, follow_up_suggestions.
+    - Safety validation applied to all insight fields via
+      decision_engine.safety module.
+    - All existing fields and tests remain unchanged.
 """
 
 from __future__ import annotations
@@ -16,6 +24,8 @@ import re
 from dataclasses import dataclass, field
 from typing import List, Optional
 
+from backend.decision_engine.safety import validate_ai_insights
+
 logger = logging.getLogger(__name__)
 
 
@@ -25,6 +35,10 @@ class ParsedAIAssessment:
     Validated, typed result extracted from an LLM response.
 
     All fields have safe defaults so partial responses can still be used.
+
+    M7 additions:
+        summary, key_findings, risk_factors, protective_factors,
+        lifestyle_insights, follow_up_suggestions
     """
 
     explanation: str
@@ -34,6 +48,14 @@ class ParsedAIAssessment:
     reasoning: str
     raw_response: str
     parse_warnings: List[str] = field(default_factory=list)
+
+    # M7 structured insight fields
+    summary: str = ""
+    key_findings: List[str] = field(default_factory=list)
+    risk_factors: List[str] = field(default_factory=list)
+    protective_factors: List[str] = field(default_factory=list)
+    lifestyle_insights: List[str] = field(default_factory=list)
+    follow_up_suggestions: List[str] = field(default_factory=list)
 
 
 class AIResponseParseError(Exception):
@@ -48,7 +70,8 @@ class AIResponseParser:
         1. Extract JSON from the response (handles markdown fences).
         2. Validate required keys are present.
         3. Coerce types and apply defaults for optional/malformed values.
-        4. Return ParsedAIAssessment or raise AIResponseParseError.
+        4. Apply safety validation to all insight fields (M7).
+        5. Return ParsedAIAssessment or raise AIResponseParseError.
     """
 
     _REQUIRED_KEYS = {"explanation", "recommendations"}
@@ -88,6 +111,33 @@ class AIResponseParser:
             data, "reasoning", "No reasoning provided.", warnings
         )
 
+        # M7 structured insight fields — all optional with safe defaults
+        summary = self._extract_string(
+            data, "summary", explanation, warnings
+        )
+        key_findings = self._extract_string_list(data, "key_findings", warnings)
+        risk_factors = self._extract_string_list(data, "risk_factors", warnings)
+        protective_factors = self._extract_string_list(
+            data, "protective_factors", warnings
+        )
+        lifestyle_insights = self._extract_string_list(
+            data, "lifestyle_insights", warnings
+        )
+        follow_up_suggestions = self._extract_string_list(
+            data, "follow_up_suggestions", warnings
+        )
+
+        # Safety validation on all insight fields (M7)
+        insights_data = {
+            "summary": summary,
+            "key_findings": key_findings,
+            "risk_factors": risk_factors,
+            "protective_factors": protective_factors,
+            "lifestyle_insights": lifestyle_insights,
+            "follow_up_suggestions": follow_up_suggestions,
+        }
+        safe_insights = validate_ai_insights(insights_data)
+
         if warnings:
             logger.warning(
                 "AI response parsed with %d warning(s): %s",
@@ -103,6 +153,12 @@ class AIResponseParser:
             reasoning=reasoning,
             raw_response=raw_text,
             parse_warnings=warnings,
+            summary=safe_insights["summary"],
+            key_findings=safe_insights["key_findings"],
+            risk_factors=safe_insights["risk_factors"],
+            protective_factors=safe_insights["protective_factors"],
+            lifestyle_insights=safe_insights["lifestyle_insights"],
+            follow_up_suggestions=safe_insights["follow_up_suggestions"],
         )
 
     # ------------------------------------------------------------------

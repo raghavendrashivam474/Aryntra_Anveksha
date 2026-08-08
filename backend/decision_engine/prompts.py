@@ -6,6 +6,15 @@ Prompt construction for AI health screening analysis.
 Converts patient demographics, screening responses, and deterministic
 results into a structured prompt that instructs the LLM to return
 a well-defined JSON object.
+
+M7 changes:
+    - PROMPT_VERSION constant added for traceability.
+    - JSON schema updated to request structured insight fields:
+      summary, key_findings, risk_factors, protective_factors,
+      lifestyle_insights, follow_up_suggestions.
+    - Legacy fields (explanation, observations, recommendations,
+      confidence, reasoning) retained for backward compatibility
+      with the existing parser and merger.
 """
 
 from __future__ import annotations
@@ -15,6 +24,14 @@ from dataclasses import dataclass
 from typing import List, Optional
 
 logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# Prompt versioning (M7)
+# Every AI result can be associated with the prompt version that produced it.
+# Increment this when the prompt structure changes meaningfully.
+# ---------------------------------------------------------------------------
+
+PROMPT_VERSION = "screening-insights-v1"
 
 
 # ---------------------------------------------------------------------------
@@ -61,10 +78,15 @@ _SYSTEM_PREAMBLE = """\
 You are a clinical decision support assistant analysing a completed health screening.
 
 Your role is to augment a deterministic risk engine with nuanced clinical observations.
-You do NOT replace the deterministic result — you enhance it with explanation and personalised guidance.
+You do NOT replace the deterministic result — you enhance it with explanation and
+personalised guidance.
 
-Respond ONLY with a single valid JSON object. Do not include markdown fences, commentary, \
-or any text outside the JSON.\
+You are NOT a diagnostic authority. Do not state that the patient has any specific
+condition or disease. Do not recommend specific medications, dosages, or treatments.
+Use language that acknowledges uncertainty and encourages professional consultation.
+
+Respond ONLY with a single valid JSON object. Do not include markdown fences,
+commentary, or any text outside the JSON.\
 """
 
 _JSON_SCHEMA = """\
@@ -72,16 +94,35 @@ _JSON_SCHEMA = """\
   "explanation": "<one paragraph explaining the overall risk level to the patient in plain language>",
   "observations": [
     "<specific observation drawn from the responses>",
-    "<specific observation drawn from the responses>",
     "<specific observation drawn from the responses>"
   ],
   "recommendations": [
     "<specific, actionable recommendation>",
-    "<specific, actionable recommendation>",
     "<specific, actionable recommendation>"
   ],
   "confidence": <float between 0.0 and 1.0 indicating your confidence in this analysis>,
-  "reasoning": "<brief clinical reasoning that connects the responses to the risk level>"
+  "reasoning": "<brief clinical reasoning that connects the responses to the risk level>",
+  "summary": "<one or two sentences summarising the screening result for the patient>",
+  "key_findings": [
+    "<a specific finding from the patient responses>",
+    "<a specific finding from the patient responses>"
+  ],
+  "risk_factors": [
+    "<a factor identified in the responses that elevates risk>",
+    "<a factor identified in the responses that elevates risk>"
+  ],
+  "protective_factors": [
+    "<a factor identified in the responses that reduces or buffers risk>",
+    "<a factor identified in the responses that reduces or buffers risk>"
+  ],
+  "lifestyle_insights": [
+    "<an observation about a lifestyle pattern visible in the responses>",
+    "<an observation about a lifestyle pattern visible in the responses>"
+  ],
+  "follow_up_suggestions": [
+    "<a non-prescriptive suggestion for a next step the patient could discuss with a professional>",
+    "<a non-prescriptive suggestion for a next step the patient could discuss with a professional>"
+  ]
 }\
 """
 
@@ -91,12 +132,13 @@ def build_screening_prompt(context: ScreeningContext) -> str:
     Construct a complete prompt from screening context.
 
     The prompt instructs the LLM to:
-    - Acknowledge the deterministic score and risk level
-    - Explain the result in patient-friendly language
-    - Identify specific observations from the responses
-    - Generate personalised recommendations
-    - Provide a confidence score
-    - Return everything as JSON
+    - Acknowledge the deterministic score and risk level.
+    - Explain the result in patient-friendly language.
+    - Identify specific observations from the responses.
+    - Generate personalised recommendations.
+    - Provide structured health insights (M7).
+    - Provide a confidence score.
+    - Return everything as a single JSON object.
 
     Returns:
         str: Complete prompt ready for submission to a provider.
@@ -119,16 +161,20 @@ def build_screening_prompt(context: ScreeningContext) -> str:
         f"Important rules:\n"
         f"1. Base your analysis strictly on the information provided above.\n"
         f"2. Do not invent symptoms or conditions not present in the responses.\n"
-        f"3. Recommendations must be specific, actionable, and appropriate for the risk level.\n"
-        f"4. Plain language — the patient will read the explanation directly.\n"
-        f"5. Return ONLY the JSON object. Nothing else.\n"
+        f"3. Do not state the patient has any specific disease or condition.\n"
+        f"4. Do not recommend specific medications, dosages, or treatments.\n"
+        f"5. Recommendations and follow_up_suggestions must encourage professional consultation.\n"
+        f"6. Plain language — the patient will read the explanation and summary directly.\n"
+        f"7. Return ONLY the JSON object. Nothing else.\n"
+        f"8. Prompt version: {PROMPT_VERSION}\n"
     )
 
     logger.debug(
-        "Built prompt for screening %s (%d responses, %d chars)",
+        "Built prompt for screening %s (%d responses, %d chars, version=%s)",
         context.screening_id,
         len(context.responses),
         len(prompt),
+        PROMPT_VERSION,
     )
 
     return prompt

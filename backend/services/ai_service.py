@@ -4,7 +4,7 @@ backend/services/ai_service.py
 AI Analysis Service.
 
 Orchestrates the full AI augmentation pipeline:
-    Input context → Prompt → Provider → LLM → Parsed response → Result
+    Input context -> Prompt -> Provider -> LLM -> Parsed response -> Result
 
 The service is the single point of contact for AI functionality.
 All other layers interact with this service, not with providers directly.
@@ -13,16 +13,23 @@ Fallback behaviour:
     If AI analysis fails for any reason, returns AIAnalysisResult with
     success=False. The caller falls back to deterministic results.
     The screening never fails due to AI unavailability.
+
+M7 additions:
+    - AIAnalysisResult carries structured insight fields.
+    - AIAnalysisResult carries prompt_version and generated_at metadata.
+    - analyse_screening() populates all M7 fields from ParsedAIAssessment.
 """
 
 from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from backend.decision_engine.parser import AIResponseParseError, parse_ai_response
 from backend.decision_engine.prompts import (
+    PROMPT_VERSION,
     PatientContext,
     ResponseContext,
     ScreeningContext,
@@ -32,6 +39,10 @@ from backend.decision_engine.providers.base import AIProviderError, BaseAIProvid
 from backend.decision_engine.providers.factory import create_provider
 
 logger = logging.getLogger(__name__)
+
+
+def _utc_now() -> datetime:
+    return datetime.now(tz=timezone.utc)
 
 
 # ---------------------------------------------------------------------------
@@ -45,6 +56,12 @@ class AIAnalysisResult:
     Structured AI analysis returned to callers.
 
     Typed boundary between the AI layer and the domain layer.
+
+    M7 additions:
+        summary, key_findings, risk_factors, protective_factors,
+        lifestyle_insights, follow_up_suggestions — structured insight fields.
+        prompt_version — identifies the prompt that produced this result.
+        generated_at   — UTC timestamp of analysis.
     """
 
     explanation: str
@@ -57,6 +74,18 @@ class AIAnalysisResult:
     success: bool = True
     error: Optional[str] = None
     warnings: List[str] = field(default_factory=list)
+
+    # M7 structured insight fields
+    summary: str = ""
+    key_findings: List[str] = field(default_factory=list)
+    risk_factors: List[str] = field(default_factory=list)
+    protective_factors: List[str] = field(default_factory=list)
+    lifestyle_insights: List[str] = field(default_factory=list)
+    follow_up_suggestions: List[str] = field(default_factory=list)
+
+    # M7 metadata
+    prompt_version: str = PROMPT_VERSION
+    generated_at: datetime = field(default_factory=_utc_now)
 
 
 def _failed_result(reason: str) -> AIAnalysisResult:
@@ -71,6 +100,8 @@ def _failed_result(reason: str) -> AIAnalysisResult:
         model="none",
         success=False,
         error=reason,
+        prompt_version=PROMPT_VERSION,
+        generated_at=_utc_now(),
     )
 
 
@@ -178,7 +209,7 @@ class AIService:
             )
             return _failed_result(f"Response parse error: {exc}")
 
-        # 6. Build result
+        # 6. Build result — legacy fields + M7 structured fields
         result = AIAnalysisResult(
             explanation=parsed.explanation,
             observations=parsed.observations,
@@ -189,14 +220,25 @@ class AIService:
             model=provider_response.model,
             success=True,
             warnings=parsed.parse_warnings,
+            # M7 structured insight fields
+            summary=parsed.summary,
+            key_findings=parsed.key_findings,
+            risk_factors=parsed.risk_factors,
+            protective_factors=parsed.protective_factors,
+            lifestyle_insights=parsed.lifestyle_insights,
+            follow_up_suggestions=parsed.follow_up_suggestions,
+            # M7 metadata
+            prompt_version=PROMPT_VERSION,
+            generated_at=_utc_now(),
         )
 
         logger.info(
             "AI analysis complete for screening %s "
-            "(confidence=%.2f, recommendations=%d)",
+            "(confidence=%.2f, recommendations=%d, insights_populated=%s)",
             screening_id,
             result.confidence,
             len(result.recommendations),
+            bool(result.key_findings or result.risk_factors),
         )
 
         return result
