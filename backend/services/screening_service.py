@@ -11,12 +11,21 @@ M7 change:
 
     The deterministic engine is unchanged and remains the source of truth.
     AI augmentation is additive — failure falls back gracefully.
+
+M8 change:
+    Audit events are recorded for every major workflow step.
+    Audit failure never propagates — the workflow always completes.
+    AuditService is injected via _make_audit() to keep the constructor
+    signature unchanged (backward compatible with all existing tests).
 """
 
 from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from backend.audit.enums import AuditAction, AuditActorType, AuditOutcome, AuditResourceType
+from backend.audit.repository import AuditRepository
+from backend.audit.service import AuditService
 from backend.decision_engine.prompts import ResponseContext
 from backend.domain.assessment import RiskAssessment
 from backend.domain.patient import Patient
@@ -35,6 +44,8 @@ from backend.services.screening_service_ai_mixin import build_combined_result
 from backend.utils.helpers import generate_id
 from backend.core.exceptions import ResourceNotFoundError
 
+_SYSTEM_ACTOR_ID = "screening-service"
+
 
 class ScreeningService:
     def __init__(self, session: Session) -> None:
@@ -45,6 +56,18 @@ class ScreeningService:
         self._responses       = ResponseRepository(session)
         self._assessments     = AssessmentRepository(session)
         self._recommendations = RecommendationRepository(session)
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _make_audit(self) -> AuditService:
+        """Build an AuditService bound to the current session."""
+        return AuditService(AuditRepository(self._session))
+
+    # ------------------------------------------------------------------
+    # Patient workflow
+    # ------------------------------------------------------------------
 
     def create_patient(
         self,
@@ -62,10 +85,33 @@ class ScreeningService:
             email=email,
             phone_number=phone_number,
         )
-        return self._patients.save(patient)
+        saved = self._patients.save(patient)
+        self._make_audit().record(
+            action=AuditAction.PATIENT_CREATED,
+            actor_type=AuditActorType.SYSTEM,
+            actor_id=_SYSTEM_ACTOR_ID,
+            resource_type=AuditResourceType.PATIENT,
+            resource_id=saved.id,
+            outcome=AuditOutcome.SUCCESS,
+            metadata={"full_name": saved.full_name, "age": saved.age, "gender": saved.gender},
+        )
+        return saved
 
     def get_patient(self, patient_id: str) -> Patient:
-        return self._patients.get_by_id(patient_id)
+        patient = self._patients.get_by_id(patient_id)
+        self._make_audit().record(
+            action=AuditAction.PATIENT_VIEWED,
+            actor_type=AuditActorType.SYSTEM,
+            actor_id=_SYSTEM_ACTOR_ID,
+            resource_type=AuditResourceType.PATIENT,
+            resource_id=patient_id,
+            outcome=AuditOutcome.SUCCESS,
+        )
+        return patient
+
+    # ------------------------------------------------------------------
+    # Screening workflow
+    # ------------------------------------------------------------------
 
     def create_screening(self, patient_id: str) -> ScreeningSession:
         if not self._patients.exists(patient_id):
@@ -75,7 +121,17 @@ class ScreeningService:
         session = ScreeningSession(
             id=generate_id("ses"), patient_id=patient_id
         )
-        return self._screenings.save(session)
+        saved = self._screenings.save(session)
+        self._make_audit().record(
+            action=AuditAction.SCREENING_CREATED,
+            actor_type=AuditActorType.SYSTEM,
+            actor_id=_SYSTEM_ACTOR_ID,
+            resource_type=AuditResourceType.SCREENING,
+            resource_id=saved.id,
+            outcome=AuditOutcome.SUCCESS,
+            metadata={"patient_id": patient_id},
+        )
+        return saved
 
     def get_screening(self, session_id: str) -> ScreeningSession:
         return self._screenings.get_by_id(session_id)
@@ -106,7 +162,17 @@ class ScreeningService:
         )
         computed_score = score_response(response, question)
         response.apply_score(computed_score)
-        return self._responses.save(response)
+        saved = self._responses.save(response)
+        self._make_audit().record(
+            action=AuditAction.RESPONSE_SUBMITTED,
+            actor_type=AuditActorType.SYSTEM,
+            actor_id=_SYSTEM_ACTOR_ID,
+            resource_type=AuditResourceType.SCREENING,
+            resource_id=session_id,
+            outcome=AuditOutcome.SUCCESS,
+            metadata={"question_id": question_id, "score": saved.score},
+        )
+        return saved
 
     def complete_screening(self, session_id: str) -> dict:
         """
@@ -124,6 +190,8 @@ class ScreeningService:
         AI failure never fails the screening — combined_result will
         contain AIHealthInsights.unavailable() as a safe fallback.
         """
+        audit = self._make_audit()
+
         # 1. Validate
         screening = self._screenings.get_by_id(session_id)
         if not screening.is_in_progress():
@@ -156,10 +224,7 @@ class ScreeningService:
         saved_recommendations = self._recommendations.save_many(recommendations)
 
         # 6. Build recommendation texts for AI merger
-        # Recommendation domain object has title + description, not text.
-        det_rec_texts = [
-            r.description for r in saved_recommendations
-        ]
+        det_rec_texts = [r.description for r in saved_recommendations]
 
         # 7. Build response contexts for AI prompt
         patient = self._patients.get_by_id(saved_screening.patient_id)
@@ -185,6 +250,80 @@ class ScreeningService:
             patient_age=getattr(patient, "age", None),
             patient_gender=getattr(patient, "gender", None),
         )
+
+        # 9. Audit — screening completed
+        audit.record(
+            action=AuditAction.SCREENING_COMPLETED,
+            actor_type=AuditActorType.SYSTEM,
+            actor_id=_SYSTEM_ACTOR_ID,
+            resource_type=AuditResourceType.SCREENING,
+            resource_id=session_id,
+            outcome=AuditOutcome.SUCCESS,
+            correlation_id=session_id,
+            metadata={
+                "risk_level":   risk_level_str,
+                "total_score":  total_score,
+                "patient_id":   saved_screening.patient_id,
+            },
+        )
+
+        # 10. Audit — deterministic assessment
+        audit.record(
+            action=AuditAction.ASSESSMENT_GENERATED,
+            actor_type=AuditActorType.SYSTEM,
+            actor_id=_SYSTEM_ACTOR_ID,
+            resource_type=AuditResourceType.ASSESSMENT,
+            resource_id=saved_assessment.id,
+            outcome=AuditOutcome.SUCCESS,
+            correlation_id=session_id,
+            metadata={
+                "risk_level":  risk_level_str,
+                "total_score": total_score,
+            },
+        )
+
+        # 11. Audit — recommendations
+        audit.record(
+            action=AuditAction.RECOMMENDATIONS_GENERATED,
+            actor_type=AuditActorType.SYSTEM,
+            actor_id=_SYSTEM_ACTOR_ID,
+            resource_type=AuditResourceType.ASSESSMENT,
+            resource_id=saved_assessment.id,
+            outcome=AuditOutcome.SUCCESS,
+            correlation_id=session_id,
+            metadata={"count": len(saved_recommendations)},
+        )
+
+        # 12. Audit — AI result
+        ai_assessment = combined.ai_assessment
+        if combined.ai_enhanced:
+            audit.record(
+                action=AuditAction.AI_ASSESSMENT_GENERATED,
+                actor_type=AuditActorType.AI_PROVIDER,
+                actor_id=ai_assessment.ai_provider or "unknown",
+                resource_type=AuditResourceType.SCREENING,
+                resource_id=session_id,
+                outcome=AuditOutcome.SUCCESS,
+                correlation_id=session_id,
+                metadata={
+                    "provider":      ai_assessment.ai_provider,
+                    "model":         ai_assessment.ai_model,
+                    "confidence":    ai_assessment.ai_confidence,
+                    "prompt_version": getattr(ai_assessment, "prompt_version", None),
+                    "fallback_used": False,
+                },
+            )
+        else:
+            audit.record(
+                action=AuditAction.AI_ASSESSMENT_FAILED,
+                actor_type=AuditActorType.SYSTEM,
+                actor_id=_SYSTEM_ACTOR_ID,
+                resource_type=AuditResourceType.SCREENING,
+                resource_id=session_id,
+                outcome=AuditOutcome.PARTIAL,
+                correlation_id=session_id,
+                metadata={"fallback_used": True},
+            )
 
         return {
             "session":         saved_screening,
