@@ -1,0 +1,147 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * globals.css
+ *
+ * Anveksha Design Tokens
+ * All colors are defined as HSL values here and consumed
+ * via CSS custom properties in tailwind.config.ts.
+ *
+ * To change a color: update it here — every component updates.
+ * Do NOT hardcode HSL values in components.
+ */
+
+@layer base {
+  :root {
+    /* --------------------------------------------------------
+     * Background layers
+     * -------------------------------------------------------- */
+    --background:         220 20% 97%;   /* Page background */
+    --foreground:         222 47% 11%;   /* Primary text */
+    --surface:            0   0%  100%;  /* Card / panel surfaces */
+    --muted:              220 14% 93%;   /* Subtle backgrounds */
+    --muted-foreground:   220 9%  46%;   /* Secondary text */
+
+    /* --------------------------------------------------------
+     * Brand - Anveksha deep teal / indigo
+     * -------------------------------------------------------- */
+    --primary:            221 83% 53%;   /* #2563EB - primary blue */
+    --primary-foreground: 0   0%  100%;
+    --primary-hover:      221 83% 45%;
+
+    /* --------------------------------------------------------
+     * Secondary
+     * -------------------------------------------------------- */
+    --secondary:          220 14% 93%;
+    --secondary-foreground: 222 47% 11%;
+
+    /* --------------------------------------------------------
+     * Borders and inputs
+     * -------------------------------------------------------- */
+    --border:             220 13% 88%;
+    --input:              220 13% 88%;
+    --ring:               221 83% 53%;
+
+    /* --------------------------------------------------------
+     * Card
+     * -------------------------------------------------------- */
+    --card:               0   0%  100%;
+    --card-foreground:    222 47% 11%;
+
+    /* --------------------------------------------------------
+     * Semantic status colors
+     *
+     * Healthcare risk mapping:
+     *   low    → success (green)
+     *   medium → warning (amber)
+     *   high   → danger  (red)
+     *
+     * IMPORTANT: These colors communicate severity visually.
+     * The actual risk level is ALWAYS determined by the backend.
+     * Never derive risk from color in the frontend.
+     * -------------------------------------------------------- */
+    --success:            142 71% 45%;
+    --success-foreground: 0   0%  100%;
+    --success-muted:      142 76% 95%;
+
+    --warning:            38  92% 50%;
+    --warning-foreground: 0   0%  100%;
+    --warning-muted:      48  96% 94%;
+
+    --danger:             0   84% 60%;
+    --danger-foreground:  0   0%  100%;
+    --danger-muted:       0   86% 96%;
+
+    --info:               199 89% 48%;
+    --info-foreground:    0   0%  100%;
+    --info-muted:         204 94% 94%;
+  }
+
+  /* --------------------------------------------------------
+   * Base element styles
+   * -------------------------------------------------------- */
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: Inter, system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* Focus styles - accessibility requirement */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2;
+  }
+
+  /* Heading defaults */
+  h1 { @apply text-h1 font-bold text-foreground; }
+  h2 { @apply text-h2 font-semibold text-foreground; }
+  h3 { @apply text-h3 font-semibold text-foreground; }
+  h4 { @apply text-h4 font-semibold text-foreground; }
+
+  /* Link defaults */
+  a {
+    @apply text-primary hover:underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Remove list styles for nav elements */
+  nav ul, nav ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@layer utilities {
+  /* Truncate text to single line */
+  .truncate-1 { @apply truncate; }
+
+  /* Smooth scroll */
+  .scroll-smooth { scroll-behavior: smooth; }
+
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
