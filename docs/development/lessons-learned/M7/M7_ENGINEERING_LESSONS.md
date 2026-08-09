@@ -1,4 +1,4 @@
-# M7 Engineering Lessons
+﻿# M7 Engineering Lessons
 
 ## Milestone
 
@@ -25,9 +25,12 @@ The existing domain model does not define `Recommendation.text`.
 
 The actual recommendation structure contains:
 
-- `title`
-- `description`
-- `priority`
+* `title`
+
+* `description`
+
+* `priority`
+
 
 ### Root Cause
 
@@ -39,10 +42,20 @@ rather than from the actual domain implementation.
 Before integrating with an existing domain object:
 
 1. Inspect the actual model.
+
+
 2. Inspect its constructors and properties.
+
+
 3. Inspect existing tests.
+
+
 4. Inspect existing consumers.
+
+
 5. Only then design the integration.
+
+
 
 Do not infer domain attributes from terminology alone.
 
@@ -50,6 +63,8 @@ Do not infer domain attributes from terminology alone.
 
 > Existing domain models are contracts. Integration code must conform to the
 > actual domain contract rather than an assumed representation.
+> 
+> 
 
 ---
 
@@ -59,9 +74,12 @@ Do not infer domain attributes from terminology alone.
 
 `complete_screening()` originally returned a dictionary containing:
 
-- `session`
-- `assessment`
-- `recommendations`
+* `session`
+
+* `assessment`
+
+* `recommendations`
+
 
 During M7 integration, the implementation was changed to return a
 `CombinedScreeningResult`.
@@ -79,17 +97,31 @@ determining the impact on existing consumers.
 Before changing the return type of an established service:
 
 1. Identify every consumer.
+
+
 2. Identify existing tests.
+
+
 3. Identify API dependencies.
+
+
 4. Determine whether the contract is intentionally changing.
+
+
 5. If it is changing, update the contract and all consumers together.
+
+
 6. If it is not changing, introduce the new abstraction behind the existing
-   boundary.
+boundary.
+
+
 
 ### Principle
 
 > A service return type is an architectural contract, not merely an implementation
 > detail.
+> 
+> 
 
 ---
 
@@ -105,34 +137,52 @@ result["session"]
 result["assessment"]
 result["recommendations"]
 
+```
+
 The M7 integration changed the response shape to use the new combined result
 structure.
 
 This caused API tests to fail.
 
-Root Cause
+### Root Cause
 
 The implementation treated the response-shape change as an internal refactor,
 although it changed the externally observable API contract.
 
-Lesson
+### Lesson
 
 Any API response-shape change must be treated as an intentional contract change.
 
 Before changing it:
 
-Inspect existing API schemas.
-Inspect API tests.
-Identify frontend and API consumers.
-Decide whether compatibility is required.
-Update schemas, tests, clients, and documentation together.
-Principle
+1. Inspect existing API schemas.
 
-API response structures are public boundaries. Changing them requires explicit
-contract evolution.
 
-4. Treat Tests as Evidence of Existing Contracts
-Problem
+2. Inspect API tests.
+
+
+3. Identify frontend and API consumers.
+
+
+4. Decide whether compatibility is required.
+
+
+5. Update schemas, tests, clients, and documentation together.
+
+
+
+### Principle
+
+> API response structures are public boundaries. Changing them requires explicit
+> contract evolution.
+> 
+> 
+
+---
+
+## 4. Treat Tests as Evidence of Existing Contracts
+
+### Problem
 
 When existing tests failed after the M7 integration, it was initially tempting
 to treat them simply as outdated tests.
@@ -141,11 +191,20 @@ However, the failures revealed actual assumptions made by the existing system.
 
 The tests documented:
 
-service return structure
-API response structure
-recommendation fields
-existing behaviour
-Lesson
+* service return structure
+
+
+* API response structure
+
+
+* recommendation fields
+
+
+* existing behaviour
+
+
+
+### Lesson
 
 Tests are not merely checks for implementation correctness.
 
@@ -153,6 +212,7 @@ They are also evidence of what the existing system currently promises.
 
 The correct workflow is:
 
+```text
 Existing implementation
         ↓
 Existing tests
@@ -165,22 +225,18 @@ Change implementation + tests together
         ↓
 Run regression suite
 
+```
+
 If the contract intentionally changes, updating the tests is correct.
 
 However, tests should not be changed merely to make a failing implementation pass.
 
-Principle
+### Principle
 
-A failing test should trigger contract investigation before test modification.
+> A failing test should trigger contract investigation before test modification.
+> 
+> 
 
-
----
-
-## Part 3 — Lessons 5–6
-
-Append after Part 2:
-
-```markdown
 ---
 
 ## 5. Verify Encoding When Generating Machine-Readable Files
@@ -206,15 +262,25 @@ so generated files cannot always be assumed to be BOM-free.
 When generating machine-readable files:
 
 1. Know which encoding the consumer expects.
+
+
 2. Inspect the actual file encoding when parsing fails unexpectedly.
+
+
 3. Do not assume that a command labelled `UTF8` necessarily produces the exact
-   byte representation expected by every consumer.
+byte representation expected by every consumer.
+
+
 4. Prefer handling encoding deliberately at the appropriate boundary.
+
+
 
 ### Principle
 
 > Encoding is part of a machine-readable file's contract and should be treated
 > explicitly rather than assumed.
+> 
+> 
 
 ---
 
@@ -228,52 +294,68 @@ not match:
 ```text
 stop taking your medication
 
+```
+
 The original expression handled a narrower wording pattern and failed when the
 word your appeared between taking and medication.
 
-Root Cause
+### Root Cause
 
 The safety pattern was designed around an expected phrase structure rather than
 realistic variations in natural language.
 
-Lesson
+### Lesson
 
 Safety-related pattern matching must be tested against:
 
-exact phrases
-common wording variations
-inserted words
-different capitalization
-punctuation
-plural/singular variations where applicable
-legitimate negative cases
+* exact phrases
+
+
+* common wording variations
+
+
+* inserted words
+
+
+* different capitalization
+
+
+* punctuation
+
+
+* plural/singular variations where applicable
+
+
+* legitimate negative cases
+
+
 
 For example, a safety test suite should distinguish between:
 
-stop taking medication
-stop taking your medication
-stop taking prescribed medication
+* stop taking medication
+
+
+* stop taking your medication
+
+
+* stop taking prescribed medication
+
+
 
 and legitimate text that should not be rejected.
 
-Additional Principle
+### Additional Principle
 
 Regex-based safety checks should be treated as one defensive layer rather than
 as proof that an AI response is safe.
 
-Principle
+### Principle
 
-Safety controls must be evaluated against realistic language, not only the
-exact phrase used when the rule was written.
+> Safety controls must be evaluated against realistic language, not only the
+> exact phrase used when the rule was written.
+> 
+> 
 
-
----
-
-## Part 4 — Lesson 7 + Summary
-
-Finally append this:
-
-```markdown
 ---
 
 ## 7. Handle BOM Variability at the Test-Loader Boundary
@@ -303,11 +385,14 @@ The test loader should read scenario fixtures using:
 ```python
 open(path, encoding="utf-8-sig")
 
+```
+
 utf-8-sig accepts normal UTF-8 and transparently removes a UTF-8 BOM when one
 is present.
 
 The resulting boundary becomes:
 
+```text
 JSON Fixture
      ↓
 Scenario Loader
@@ -319,28 +404,49 @@ BOM removed when present
 json.loads()
      ↓
 Scenario Object
-Lesson
+
+```
+
+### Lesson
 
 For test fixtures, encoding tolerance at the reading boundary is more robust
 than requiring every fixture-generation mechanism to produce identical byte-level
 encoding.
 
-Principle
+### Principle
 
-Handle known encoding variability at the appropriate input boundary instead
-of making every fixture-generation process responsible for eliminating it.
+> Handle known encoding variability at the appropriate input boundary instead
+> of making every fixture-generation process responsible for eliminating it.
+> 
+> 
 
-Summary
+---
+
+## Summary
 
 The M7 integration work reinforced several broader engineering principles:
 
-Verify existing domain contracts before integrating new capabilities.
-Treat established service return types as contracts.
-Treat API response structures as public contracts.
-Use tests as evidence of existing system behaviour.
-Treat encoding as an explicit machine-readable data concern.
-Test safety mechanisms against realistic language variations.
-Handle known fixture encoding variability at the input boundary.
+* Verify existing domain contracts before integrating new capabilities.
+
+
+* Treat established service return types as contracts.
+
+
+* Treat API response structures as public contracts.
+
+
+* Use tests as evidence of existing system behaviour.
+
+
+* Treat encoding as an explicit machine-readable data concern.
+
+
+* Test safety mechanisms against realistic language variations.
+
+
+* Handle known fixture encoding variability at the input boundary.
+
+
 
 These lessons should be considered during future milestones, particularly when
 introducing changes to the screening workflow, AI pipeline, API contracts, or
