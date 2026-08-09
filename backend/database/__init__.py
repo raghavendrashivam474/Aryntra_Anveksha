@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 from backend.database.base import Base
 from backend.database.connection import engine
 from backend.database.models import (
@@ -16,5 +16,3 @@ __all__ = [
     "PatientModel", "ScreeningSessionModel", "ScreeningQuestionModel",
     "PatientResponseModel", "RiskAssessmentModel", "RecommendationModel",
 ]
-
-from backend.audit.db_models import AuditEventModel  # noqa: F401 — registers table with Base
