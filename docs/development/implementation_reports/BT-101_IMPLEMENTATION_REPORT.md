@@ -1,668 +1,546 @@
-﻿\# BT-001 — Implementation Report
+﻿# BT-101 — Implementation Report
 
+**Project:** Aryntra Anveksha  
+**Problem Statement:** PS25095  
+**Milestone:** M1 — Project Bootstrap & Engineering Foundation  
+**Ticket:** BT-101  
+**Version:** v0.1.0  
+**Status:** ✅ Complete  
+**Verification:** 276 / 276 tests passing
 
+---
 
-\*\*To:\*\* Senior Developer  
+# 1. Executive Summary
 
-\*\*From:\*\* Developer  
+BT-101 establishes the initial engineering foundation of Aryntra Anveksha.
 
-\*\*Ticket:\*\* BT-001 — Configuration Framework  
+The milestone bootstraps the project from the reusable Aryntra Starter engineering framework and applies the project-specific identity, configuration, repository structure, documentation structure, and testing foundation required for subsequent healthcare-domain development.
 
-\*\*Sprint:\*\* Sprint 1 — Foundation Framework  
+M1 intentionally focuses on engineering infrastructure rather than healthcare business functionality.
 
-\*\*Status:\*\* ✅ Complete
+The milestone establishes reusable capabilities for:
 
+- Configuration
+- Constants
+- Exception handling
+- Logging
+- Utilities
+- API foundation
+- Database foundation
+- Decision-engine foundation
+- Testing
+- Engineering documentation
+- Repository conventions
 
+The project is therefore positioned to begin domain-specific implementation in subsequent milestones without repeatedly rebuilding common engineering infrastructure.
 
-\---
+---
 
+# 2. Starting Point
 
+Aryntra Anveksha was established on top of the existing **Aryntra Starter** engineering framework.
 
-\# Executive Summary
+The Starter philosophy is based on separating reusable engineering infrastructure from domain-specific business logic.
 
+The foundation is intended to remain independent of healthcare-specific concerns and reusable across domains such as:
 
+- Healthcare
+- Education
+- Finance
+- Legal
+- Productivity
+- Government
+- Research
 
-The Configuration Framework has been successfully implemented, tested, and verified.
+M1 therefore does not attempt to implement the healthcare screening domain.
 
+Instead, it establishes the foundation on which those capabilities can be implemented.
 
+---
 
-The implementation provides a reusable, domain-independent configuration system for Aryntra Anveksha and serves as the single source of truth for application configuration across future Aryntra projects.
+# 3. Project Identity
 
+The project was configured for:
 
+```text
+Project:
+AI Health Screening System
 
-The framework is fully typed, documented, and validated.
+Problem Statement:
+PS25095
 
+Version:
+v0.1.0
 
+Milestone:
+M1 — Project Bootstrap
+````
 
-\---
+Project-specific environment configuration was introduced through:
 
-
-
-\# Deliverables
-
-
-
-\## Source Code
-
-
-
+```text
+.env.example
 ```
 
+The environment template establishes project-specific placeholders while explicitly preventing real environment secrets from being committed to version control.
+
+---
+
+# 4. Aryntra Starter Foundation
+
+M1 adopts the reusable engineering foundation provided by Aryntra Starter.
+
+The foundation includes the following major areas:
+
+```text
 backend/
-
-└── core/
-
-&#x20;   └── config/
-
-&#x20;       ├── \_\_init\_\_.py
-
-&#x20;       ├── settings.py
-
-&#x20;       ├── loader.py
-
-&#x20;       ├── environment.py
-
-&#x20;       └── README.md
-
+├── api/
+├── core/
+│   ├── config/
+│   ├── constants/
+│   ├── exceptions/
+│   └── logging/
+├── database/
+├── decision_engine/
+├── testing/
+└── utils/
 ```
 
+This structure establishes clear separation between common engineering infrastructure and future domain-specific implementation.
 
+---
 
-\---
+# 5. Configuration Foundation
 
+The configuration subsystem provides centralized application configuration.
 
+Implemented components include:
 
-\## Testing
+```text
+backend/core/config/
 
-
-
+├── settings.py
+├── loader.py
+├── environment.py
+└── README.md
 ```
 
-backend/
+The configuration foundation provides:
 
-└── testing/
+* Typed application settings
+* Environment loading
+* Configuration validation
+* Environment identification
+* Immutable settings behaviour
+* Centralized configuration access
 
-&#x20;   └── test\_config/
+The configuration system is intentionally domain-independent.
 
-&#x20;       ├── \_\_init\_\_.py
+---
 
-&#x20;       ├── conftest.py
+# 6. Constants Framework
 
-&#x20;       └── test\_config.py
+M1 establishes reusable application constants through:
 
+```text
+backend/core/constants/
 ```
 
+The foundation includes constants for areas such as:
 
+* HTTP methods
+* HTTP status codes
+* Content types
+* Environment names
+* Logging levels
+* Pagination defaults
+* Timeout defaults
+* Retry defaults
 
-\---
+These constants provide consistent values across future application modules.
 
+---
 
+# 7. Exception Framework
 
-\# Acceptance Criteria Review
+A reusable exception hierarchy was established under:
 
-
-
-| Requirement | Status |
-
-|-------------|:------:|
-
-| Required files implemented | ✅ |
-
-| Fully typed implementation | ✅ |
-
-| Central configuration model | ✅ |
-
-| Validation implemented | ✅ |
-
-| Environment loading | ✅ |
-
-| Public API documented | ✅ |
-
-| Documentation completed | ✅ |
-
-| Unit tests implemented | ✅ |
-
-| All tests passing | ✅ |
-
-
-
-\---
-
-
-
-\# Architecture Compliance
-
-
-
-The implementation satisfies the architectural constraints defined in BT-001.
-
-
-
-| Constraint | Status |
-
-|------------|:------:|
-
-| Domain agnostic | ✅ |
-
-| No business logic | ✅ |
-
-| No framework coupling | ✅ |
-
-| Strong typing | ✅ |
-
-| Immutable settings | ✅ |
-
-| Clean Architecture | ✅ |
-
-| SOLID principles followed | ✅ |
-
-
-
-\---
-
-
-
-\# Implementation Decisions
-
-
-
-The following implementation decisions were made during development.
-
-
-
-\---
-
-
-
-\## DEC-IMP-001
-
-
-
-\### Title
-
-
-
-Use Pydantic as the configuration model.
-
-
-
-\### Decision
-
-
-
-`AppSettings` extends `BaseModel`.
-
-
-
-\### Reason
-
-
-
-Provides:
-
-
-
-\- Strong typing
-
-\- Validation
-
-\- Default values
-
-\- Clear error messages
-
-
-
-with minimal implementation complexity.
-
-
-
-\### Trade-offs
-
-
-
-Introduces an external dependency.
-
-
-
-If required in the future, the implementation can be replaced with a dataclass-based solution without affecting consuming modules.
-
-
-
-\---
-
-
-
-\## DEC-IMP-002
-
-
-
-\### Title
-
-
-
-Lazy Singleton Configuration
-
-
-
-\### Decision
-
-
-
-The global `settings` object is lazily initialised.
-
-
-
-\### Reason
-
-
-
-Improves:
-
-
-
-\- Testability
-
-\- Dependency injection
-
-\- Isolation between unit tests
-
-
-
-\### Trade-offs
-
-
-
-Configuration errors surface on first access rather than module import.
-
-
-
-Applications should explicitly access `settings` during startup to maintain fail-fast behaviour.
-
-
-
-\---
-
-
-
-\## DEC-IMP-003
-
-
-
-\### Title
-
-
-
-Environment Helper Independence
-
-
-
-\### Decision
-
-
-
-`environment.py` reads `APP\_ENV` directly.
-
-
-
-\### Reason
-
-
-
-Allows helper functions to operate before the configuration object exists.
-
-
-
-Useful for:
-
-
-
-\- test fixtures
-
-\- middleware
-
-\- bootstrap code
-
-
-
-\### Trade-offs
-
-
-
-Introduces one documented exception to the single environment access rule.
-
-
-
-This requires architectural review.
-
-
-
-\---
-
-
-
-\## DEC-IMP-004
-
-
-
-\### Title
-
-
-
-Singleton Reset During Testing
-
-
-
-\### Decision
-
-
-
-`conftest.py` resets the configuration singleton before every test.
-
-
-
-\### Reason
-
-
-
-Ensures every test executes against a fresh configuration state.
-
-
-
-Improves isolation and prevents hidden state leakage.
-
-
-
-\---
-
-
-
-\# Validation Rules Implemented
-
-
-
-The framework validates:
-
-
-
-\- Required configuration values
-
-\- Secret key length
-
-\- Placeholder secret rejection
-
-\- Supported environments
-
-\- Production safety checks
-
-\- Semantic version format
-
-\- Non-empty application name
-
-\- Unknown configuration rejection
-
-
-
-\---
-
-
-
-\# Testing Summary
-
-
-
+```text
+backend/core/exceptions/
 ```
 
-30 passed in 0.24s
+The foundation includes:
 
+* Base Aryntra exception
+* Validation errors
+* Configuration errors
+* Resource errors
+* Missing-field errors
+* Invalid-value errors
+* Resource-not-found errors
+* Resource-unavailable errors
+* Resource-conflict errors
+
+The hierarchy provides a common error model for future application components.
+
+---
+
+# 8. Logging Foundation
+
+M1 establishes a reusable logging subsystem under:
+
+```text
+backend/core/logging/
 ```
 
+The logging foundation provides:
 
+* Logger creation
+* Console handlers
+* File handlers
+* Plain formatting
+* Structured formatting
+* Configurable logging levels
+* Null logger support
+* Prevention of duplicate handlers
 
-Coverage includes:
+This provides a consistent logging foundation for subsequent backend development.
 
+---
 
+# 9. Utility Library
 
-\- Configuration construction
+A reusable utility library was established under:
 
-\- Validation failures
-
-\- Environment loading
-
-\- Singleton behaviour
-
-\- Runtime helpers
-
-
-
-No warnings.
-
-
-
-No skipped tests.
-
-
-
-No failures.
-
-
-
-\---
-
-
-
-\# Public API
-
-
-
-Consumers interact with the framework using:
-
-
-
-```python
-
-from backend.core.config import settings
-
-
-
-print(settings.app\_name)
-
+```text
+backend/utils/
 ```
 
+The foundation includes utilities for:
 
+* Validation
+* Parsing
+* Conversion
+* String transformations
+* Collection handling
+* Safe nested access
+* Identifier generation
+* Formatting
+* Data manipulation
 
-Environment helpers:
+These utilities are intentionally kept independent from healthcare-specific business rules.
 
+---
 
+# 10. API Foundation
 
-```python
+M1 establishes the initial API structure:
 
-from backend.core.config import (
-
-&#x20;   is\_development,
-
-&#x20;   is\_testing,
-
-&#x20;   is\_production,
-
-)
-
+```text
+backend/api/
 ```
 
+including the initial health endpoint.
 
+The API layer provides the structural foundation required for future REST API development while keeping business functionality outside the bootstrap milestone.
 
-Fresh settings construction:
+---
 
+# 11. Database Foundation
 
+The milestone establishes the initial database connection layer:
 
-```python
-
-from backend.core.config import load\_settings
-
+```text
+backend/database/
 ```
 
+This provides the foundation for future persistence implementation.
 
+M1 does not introduce the healthcare domain schema, patient entities, screening persistence, or domain repositories.
 
-\---
+Those capabilities belong to subsequent milestones.
 
+---
 
+# 12. Decision Engine Foundation
 
-\# Items Requiring Architectural Review
+The project also establishes the initial decision-engine structure:
 
+```text
+backend/decision_engine/
+├── engine.py
+└── providers/
+    ├── ai_provider.py
+    └── rule_provider.py
+```
 
+At M1 this represents an engineering foundation and extension point.
 
-The following items require review before the ticket is considered architecturally closed.
+Healthcare-specific decision rules and screening logic are intentionally outside the scope of the bootstrap milestone.
 
+---
 
+# 13. Testing Foundation
 
-\---
+M1 establishes the project's automated testing structure.
 
+The testing framework is configured through:
 
+```text
+pytest.ini
+conftest.py
+backend/testing/
+```
 
-\## ADR Candidate 001
+The M1 test suite contains five primary areas:
 
+```text
+backend/testing/
 
+├── test_config/
+├── test_constants/
+├── test_exceptions/
+├── test_logging/
+└── test_utils/
+```
 
-\### Topic
+The tests verify the behaviour of the engineering foundation rather than healthcare-specific functionality.
 
+---
 
+# 14. M1 Verification
 
-Lazy singleton behaviour.
+The M1 repository was independently checked out at:
 
+```text
+Commit:
+0710737c269f6549c42d8a3b384b30d384657b39
 
+Tag:
+v0.1.0
+```
 
-\### Question
+The exact M1 repository snapshot was executed in an isolated Git worktree.
 
+Test collection produced:
 
+```text
+276 tests collected
+```
 
-Should configuration fail immediately during application startup, or only when first accessed?
+Full execution produced:
 
+```text
+276 passed
+0 failed
+```
 
+Therefore:
 
-\---
+```text
+M1 Verification
 
+Tests collected : 276
+Tests passed    : 276
+Failures        : 0
+```
 
+The test suite covered:
 
-\## ADR Candidate 002
+* Configuration
+* Constants
+* Exceptions
+* Logging
+* Utilities
 
+A `pytest-asyncio` configuration deprecation warning was observed during execution, but it did not affect test execution or results.
 
+---
 
-\### Topic
+# 15. Documentation Foundation
 
+M1 establishes the initial engineering documentation structure:
 
+```text
+docs/
+├── CAPABILITY_MAP.md
+├── STARTER_MANIFEST.md
+├── architecture/
+├── decisions/
+├── development/
+└── planning/
+```
 
-Environment helper ownership.
+The documentation establishes:
 
+* Engineering architecture
+* Reusable capability tracking
+* Starter extraction rules
+* Engineering logs
+* Planning structure
+* Architecture decision structure
+* Future development planning
 
+---
 
-\### Question
+# 16. Architecture Principles Established
 
+The M1 foundation follows several core principles.
 
+## Infrastructure over Business Logic
 
-Should `environment.py` continue reading environment variables directly, or should all environment access remain exclusively within `loader.py`?
+Reusable infrastructure belongs in the foundation.
 
+Domain-specific business logic remains outside the reusable foundation.
 
+## Domain Agnostic
 
-\---
+Foundation capabilities should remain reusable across multiple domains.
 
+## Clean Architecture
 
+Responsibilities should remain separated between infrastructure, application behaviour, and future domain logic.
 
-\# Risks
+## Extensibility
 
+Capabilities should be replaceable or extendable without requiring unrelated modules to change.
 
+## Minimal Assumptions
 
-Current implementation risks are low.
+The foundation should make minimal assumptions about:
 
+* Database schema
+* AI providers
+* Frontend
+* Deployment
+* Business workflows
 
+---
 
-Known considerations:
+# 17. Explicit M1 Scope Boundaries
 
+The following were intentionally outside M1:
 
+* Healthcare domain models
+* Patient management
+* Screening questions
+* Screening workflow
+* Healthcare risk rules
+* Medical recommendations
+* AI health assessment
+* Healthcare datasets
+* Patient persistence
+* Product-specific reporting
+* Product-specific analytics
+* Frontend application
 
-\- Lazy singleton requires explicit startup validation.
+M1 establishes the engineering foundation required to implement these capabilities later.
 
-\- Environment helper ownership should be standardised before additional framework modules depend upon it.
+---
 
+# 18. Capability Baseline at M1
 
+| Capability                 |      M1 Status     |
+| -------------------------- | :----------------: |
+| Configuration              |          ✅         |
+| Constants                  |          ✅         |
+| Exception framework        |          ✅         |
+| Logging                    |          ✅         |
+| Utility library            |          ✅         |
+| API foundation             |          ✅         |
+| Database foundation        |          ✅         |
+| Decision-engine foundation |          ✅         |
+| Testing foundation         |          ✅         |
+| Documentation foundation   |          ✅         |
+| Healthcare domain          | ⏳ Future milestone |
+| Screening workflow         | ⏳ Future milestone |
+| AI health functionality    | ⏳ Future milestone |
+| Frontend                   | ⏳ Future milestone |
 
-\---
+---
 
+# 19. Acceptance Criteria
 
+| Requirement                                     | Status |
+| ----------------------------------------------- | :----: |
+| Aryntra Starter foundation adopted              |    ✅   |
+| Project identity configured                     |    ✅   |
+| PS25095 project configuration established       |    ✅   |
+| v0.1.0 metadata established                     |    ✅   |
+| Environment template added                      |    ✅   |
+| Configuration foundation available              |    ✅   |
+| Constants framework available                   |    ✅   |
+| Exception framework available                   |    ✅   |
+| Logging foundation available                    |    ✅   |
+| Utility library available                       |    ✅   |
+| API foundation established                      |    ✅   |
+| Database foundation established                 |    ✅   |
+| Decision-engine foundation established          |    ✅   |
+| Testing structure established                   |    ✅   |
+| Engineering documentation structure established |    ✅   |
+| M1 repository verified                          |    ✅   |
+| 276 tests collected                             |    ✅   |
+| 276 tests passing                               |    ✅   |
 
-\# Future Improvements
+---
 
+# 20. Known Limitations
 
+M1 intentionally represents a foundation milestone.
 
-Potential future enhancements:
+The project does not yet provide the healthcare-specific functionality described by the overall PS25095 product vision.
 
+The following areas therefore remain for subsequent milestones:
 
+* Healthcare domain modelling
+* Screening workflow
+* Persistence
+* Healthcare decision logic
+* AI-assisted screening
+* Analytics
+* Reporting
+* Safety controls
+* Audit and compliance
+* Frontend experience
+* Production deployment
 
-\- `.env` support
+These limitations are expected and do not represent failures of the M1 scope.
 
-\- Secret manager integration
+---
 
-\- Remote configuration providers
+# 21. Engineering Assessment
 
-\- Runtime configuration inspection
+BT-101 successfully establishes the engineering foundation required for Aryntra Anveksha.
 
-\- Configuration profiles
+The milestone successfully separates reusable infrastructure from future healthcare-specific implementation and provides the repository, configuration, testing, API, database, decision-engine, logging, exception, utility, and documentation foundations required for continued development.
 
-\- Hot reloading
+The M1 snapshot has been independently verified with:
 
+```text
+276 / 276 tests passing
+0 failures
+```
 
+No healthcare business functionality is attributed to this milestone.
 
-These are intentionally excluded from BT-001.
+---
 
+# 22. Final Status
 
+**BT-101 — M1 Project Bootstrap & Engineering Foundation**
 
-\---
+**Status:** ✅ COMPLETE
 
+**Version:** `v0.1.0`
 
+**Verified Tests:** `276 / 276`
 
-\# Overall Assessment
+**Next Development Stage:** Healthcare domain implementation
 
+---
 
+**Report Prepared For:**
+Senior Developer Review
 
-BT-001 successfully establishes the configuration foundation for Aryntra Anveksha.
-
-
-
-The framework is:
-
-
-
-\- reusable
-
-\- strongly typed
-
-\- domain independent
-
-\- fully documented
-
-\- fully tested
-
-
-
-and is ready for integration into future Aryntra projects.
-
-
-
-\---
-
-
-
-\# Recommendation
-
-
-
-\*\*Status:\*\* ✅ Approved for Senior Review
-
-
-
-No blocking implementation issues were identified.
-
-
-
-Only architectural decisions regarding singleton initialisation and environment ownership remain for framework-level review.
-
-
-
+**Project:** Aryntra Anveksha
+**Problem Statement:** PS25095
