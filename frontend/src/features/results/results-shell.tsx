@@ -1,8 +1,7 @@
 /**
  * results-shell.tsx
- *
- * Results Shell - orchestrates the complete results experience.
- * Uses plain anchor tags for navigation - no Radix Slot dependency.
+ * useScreeningResult now returns a normalised CompleteScreeningResponse
+ * regardless of source. Shell just passes fields to components.
  */
 "use client";
 
