@@ -1,4 +1,3 @@
-```markdown
 # BT-107 Implementation Report — M7 Advanced AI & Insights + Safety
 
 ## Ticket Information
@@ -1018,4 +1017,3 @@ Most importantly, M7 established a principle that should continue through M8, M9
 > **AI may enrich Anveksha's understanding of a screening, but the system must remain deterministic, traceable, testable, and safe when AI is unavailable or wrong.**
 
 **M7 — Advanced AI & Insights + Safety: COMPLETE.**
-```

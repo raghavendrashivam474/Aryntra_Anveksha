@@ -1,4 +1,3 @@
-```markdown
 # BT-106 Implementation Report — M6 Reports & Export
 
 ## Ticket Information
@@ -2671,4 +2670,3 @@ SERVE THROUGH REPORT API
 **BT-106 successfully transformed Anveksha from a system that could generate and display screening results into a system capable of producing stable, reusable, portable health-report artifacts — while preserving the existing domain model, business logic, database schema, API contracts, and 778-test baseline.**
 
 **M6 — Reports & Export: COMPLETE.**
-```
