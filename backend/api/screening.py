@@ -151,3 +151,37 @@ def complete_screening(session_id: str, db: Session = Depends(get_db)):
 
         "ai_enhanced": combined.ai_enhanced,
     }
+
+
+@router.get(
+    "/{session_id}/results",
+    summary="Get completed screening results",
+    description=(
+        "Read-only retrieval of a completed screening result. "
+        "Returns deterministic assessment and recommendations from the database. "
+        "Does not trigger scoring or AI inference. "
+        "AI insights are not returned here — they exist in the frontend "
+        "cache from the original completion call."
+    ),
+)
+def get_screening_results(session_id: str, db: Session = Depends(get_db)):
+    """
+    Retrieve the persisted result of a completed screening.
+
+    This is a pure read operation. It does not:
+    - Re-run the deterministic engine
+    - Re-invoke the AI layer
+    - Modify any session state
+
+    Returns 404 if the session does not exist or is not completed.
+    """
+    service = ScreeningService(db)
+    result = service.get_screening_results(session_id)
+
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Screening result not found or not yet completed",
+        )
+
+    return result

@@ -140,3 +140,62 @@ class EnhancedCompletionResponse(BaseModel):
     ai_enhanced: bool = Field(
         description="True if AI analysis was successfully performed"
     )
+
+
+# ---------------------------------------------------------------------------
+# M9.3 — Read-only results response
+# Returned by GET /screenings/{session_id}/results
+# Contains only data that is persisted in the database.
+# AI insights are NOT included here — they come from the completion
+# response cache on the frontend.
+# ---------------------------------------------------------------------------
+
+class ScreeningResultResponse(BaseModel):
+    """
+    Read-only result for a completed screening.
+
+    This is what GET /screenings/{id}/results returns.
+    It contains only deterministic data persisted to the database.
+    AI insights are ephemeral — they live in the frontend cache
+    from the original completion call.
+
+    The frontend treats ai_enhanced=False and ai_assessment.available=False
+    when loading from this endpoint (cache miss / fresh load / refresh).
+    """
+
+    session_id: str
+    patient_id: str
+    completed_at: Optional[datetime] = None
+
+    # Deterministic — always present, always from DB
+    deterministic_assessment: DeterministicAssessmentSchema
+
+    # Deterministic recommendations — always from DB
+    recommendations: List[EnhancedRecommendationSchema]
+
+    # AI fields — always absent on this endpoint
+    # Frontend uses these defaults to render graceful state
+    ai_assessment: AIAssessmentSchema = Field(
+        default_factory=lambda: AIAssessmentSchema(
+            available=False,
+            ai_summary="AI insights are available immediately after screening completion.",
+            ai_confidence=0.0,
+            ai_reasoning="",
+            ai_observations=[],
+            ai_provider="none",
+            ai_model="none",
+            prompt_version="none",
+            generated_at=None,
+        )
+    )
+    insights: AIHealthInsightsSchema = Field(
+        default_factory=lambda: AIHealthInsightsSchema(
+            summary="Complete the screening to view AI health insights.",
+            key_findings=[],
+            risk_factors=[],
+            protective_factors=[],
+            lifestyle_insights=[],
+            follow_up_suggestions=[],
+        )
+    )
+    ai_enhanced: bool = False
