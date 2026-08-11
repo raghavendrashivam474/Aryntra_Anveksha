@@ -1,23 +1,28 @@
-﻿import type { Metadata } from "next";
+/**
+ * frontend/src/app/results/page.tsx
+ * Route: /results?session={session_id}
+ */
+import React from "react";
+import type { Metadata } from "next";
 import { AppLayout } from "@/components/layout";
-import { PageHeader } from "@/components/layout";
-import { EmptyState } from "@/components/feedback";
-import { Construction } from "lucide-react";
+import { ResultsShell } from "@/features/results";
 
-export const metadata: Metadata = { title: "Results" };
+export const metadata: Metadata = {
+  title: "Screening Results | Anveksha",
+  description: "View your completed health screening assessment, insights, and recommendations.",
+  robots: { index: false, follow: false },
+};
 
-export default function ResultsPage() {
+interface ResultsPageProps {
+  searchParams: Promise<{ session?: string }>;
+}
+
+export default async function ResultsPage({ searchParams }: ResultsPageProps) {
+  const params = await searchParams;
+  const sessionId = params.session ?? null;
   return (
-    <AppLayout title="Results">
-      <PageHeader
-        title="Results"
-        description="Screening results, risk assessments, and AI insights will be implemented in M9.3."
-      />
-      <EmptyState
-        icon={<Construction className="h-12 w-12" />}
-        title="Coming in M9.3"
-        description="Screening results, risk assessments, and AI insights will be implemented in M9.3."
-      />
+    <AppLayout title="Screening Results">
+      <ResultsShell sessionId={sessionId} />
     </AppLayout>
   );
 }

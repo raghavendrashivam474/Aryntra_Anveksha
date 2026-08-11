@@ -331,3 +331,57 @@ class ScreeningService:
             "recommendations": saved_recommendations,
             "combined_result": combined,
         }
+
+
+    def get_screening_results(self, session_id: str) -> dict | None:
+        """
+        Read a completed screening result from the database.
+
+        Pure read — no computation, no AI calls, no side effects.
+        Returns None if the session does not exist or is not completed.
+
+        The returned dict contains:
+            session_id, patient_id, completed_at,
+            deterministic_assessment { risk_level, score },
+            recommendations [ { text, source, priority } ]
+
+        AI data is NOT returned — it was ephemeral at completion time.
+        The frontend handles this gracefully via the ai_enhanced flag.
+        """
+        try:
+            session = self._screenings.get_by_id(session_id)
+        except Exception:
+            return None
+
+        if not session.is_complete():
+            return None
+
+        try:
+            assessment = self._assessments.get_by_session_id(session_id)
+            recommendations = self._recommendations.get_by_assessment_id(
+                assessment.id
+            )
+        except Exception:
+            return None
+
+        return {
+            "session_id": session_id,
+            "patient_id": session.patient_id,
+            "completed_at": session.completed_at,
+            "deterministic_assessment": {
+                "risk_level": assessment.risk_level.value,
+                "score": assessment.total_score,
+            },
+            "recommendations": [
+                {
+                    "text": r.description,
+                    "source": "deterministic",
+                    "priority": (
+                        1 if r.priority.value == "high"
+                        else 2 if r.priority.value == "medium"
+                        else 3
+                    ),
+                }
+                for r in recommendations
+            ],
+        }

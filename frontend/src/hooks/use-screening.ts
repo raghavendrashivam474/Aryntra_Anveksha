@@ -1,4 +1,4 @@
-﻿/**
+/**
  * use-screening.ts
  * React Query hooks for screening session operations.
  */
@@ -37,8 +37,20 @@ export function useCompleteScreening() {
   return useMutation({
     mutationFn: (sessionId: string) => completeScreening(sessionId),
     onSuccess: (result) => {
-      // Invalidate screening so it re-fetches with completed status
-      queryClient.invalidateQueries({ queryKey: ["screening", result.session.id] });
+      // Invalidate session so it re-fetches with completed status
+      queryClient.invalidateQueries({
+        queryKey: ["screening", result.session.id],
+      });
+
+      // Cache the full completion result including AI data.
+      // The results page reads this cache first via useScreeningResult.
+      // If the user refreshes or navigates directly to /results?session=id,
+      // the cache will be empty and the results page falls back to the
+      // GET /screenings/{id}/results endpoint (deterministic data only).
+      queryClient.setQueryData(
+        ["screening-result", result.session.id],
+        result
+      );
     },
   });
 }
