@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.audit.db_models import AuditEventModel  # noqa: F401 — registers table with Base
@@ -9,18 +9,17 @@ from backend.api import (
     question_router, response_router,
 )
 from backend.api.audit import router as audit_router
+from backend.api.dashboard import router as dashboard_router
 
 
 def create_app() -> FastAPI:
     application = FastAPI(
         title="Aryntra Anveksha",
-        description="AI-powered health screening API — M8 Audit & Compliance",
-        version="0.8.0",
+        description="AI-powered health screening API — M9 Dashboard & Analytics",
+        version="0.9.0",
     )
 
     # --- CORS ----------------------------------------------------------------
-    # Frontend runs at http://localhost:3000 during development.
-    # Allows preflight OPTIONS + all standard verbs from the Next.js dev server.
     application.add_middleware(
         CORSMiddleware,
         allow_origins=[
@@ -39,6 +38,7 @@ def create_app() -> FastAPI:
     application.include_router(question_router)
     application.include_router(response_router)
     application.include_router(audit_router)
+    application.include_router(dashboard_router)
     return application
 
 
