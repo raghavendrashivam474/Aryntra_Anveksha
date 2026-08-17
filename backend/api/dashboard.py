@@ -1,29 +1,34 @@
-"""
+﻿"""
 api/dashboard.py -- REST endpoints for Dashboard Analytics.
-All repository imports are lazy inside _get_service().
 """
 
 from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 from backend.analytics import DashboardService
+from backend.database.session import get_db
+from backend.repositories.patient_repository import PatientRepository
+from backend.repositories.screening_repository import ScreeningRepository
+from backend.repositories.response_repository import ResponseRepository
+from backend.repositories.assessment_repository import AssessmentRepository
+from backend.repositories.recommendation_repository import RecommendationRepository
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 
-def _get_service() -> DashboardService:
+def _get_service(db: Session = Depends(get_db)) -> DashboardService:
     """
-    Build DashboardService from real repositories.
-    Imports are lazy so tests can override this dependency.
+    Build DashboardService wired to the real database session.
+    No AI assessment repository exists yet — passed as None.
+    DashboardService handles ai_assessment_repo=None gracefully.
     """
-    from backend.database.session import get_db
-    from backend.repositories.patient_repository import PatientRepository
-    from backend.repositories.screening_repository import ScreeningRepository
-    from backend.repositories.response_repository import ResponseRepository
-    from backend.repositories.assessment_repository import AssessmentRepository
-    from backend.repositories.recommendation_repository import RecommendationRepository
-
-    raise NotImplementedError(
-        "_get_service() requires DB wiring. Use app.dependency_overrides in tests."
+    return DashboardService(
+        patient_repo=PatientRepository(db),
+        session_repo=ScreeningRepository(db),
+        response_repo=ResponseRepository(db),
+        assessment_repo=AssessmentRepository(db),
+        recommendation_repo=RecommendationRepository(db),
+        ai_assessment_repo=None,
     )
 
 
@@ -52,7 +57,10 @@ def get_charts(service: DashboardService = Depends(_get_service)):
 
 
 @router.get("/trends")
-def get_trends(days: int = Query(default=30, ge=7, le=365), service: DashboardService = Depends(_get_service)):
+def get_trends(
+    days: int = Query(default=30, ge=7, le=365),
+    service: DashboardService = Depends(_get_service),
+):
     try:
         return service.get_dashboard(trend_days=days).trends.to_dict()
     except Exception as exc:
