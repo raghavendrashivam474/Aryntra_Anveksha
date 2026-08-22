@@ -1,10 +1,8 @@
-/**
- * assessment-summary.tsx
- * Displays the assessment summary.
- * Content comes from the backend - not generated here.
- */
+﻿"use client";
+
 import React from "react";
-import { Card, CardContent } from "@/components/ui";
+import { ShieldCheck } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import type { AIAssessment, AIHealthInsights } from "@/types";
 
 interface AssessmentSummaryProps {
@@ -22,22 +20,20 @@ export function AssessmentSummary({ aiAssessment, insights, aiEnhanced }: Assess
   if (!summary) return null;
 
   return (
-    <Card>
-      <CardContent className="p-6">
-        <h2 className="text-h4 font-semibold text-foreground mb-3">
-          Assessment Summary
-        </h2>
-        <p className="text-body text-muted-foreground leading-relaxed">{summary}</p>
-        <div className="mt-4 flex items-center gap-2">
-          <div
-            className={`h-2 w-2 rounded-full ${aiEnhanced ? "bg-info" : "bg-muted-foreground"}`}
-            aria-hidden="true"
-          />
-          <span className="text-caption text-muted-foreground">
-            {aiEnhanced ? "AI-enhanced assessment" : "Deterministic screening assessment"}
-          </span>
-        </div>
-      </CardContent>
+    <Card className="p-6 border-border/80 shadow-sm">
+      <div className="flex items-center gap-2 mb-3 text-primary">
+        <ShieldCheck className="w-5 h-5" />
+        <h2 className="text-h4 font-bold text-foreground">Clinical Summary</h2>
+      </div>
+      <p className="text-body text-muted-foreground leading-relaxed">
+        {summary}
+      </p>
+      <div className="mt-4 pt-3 border-t border-border/60 flex items-center gap-2 text-caption text-muted-foreground">
+        <span className={`w-2 h-2 rounded-full ${aiEnhanced ? "bg-primary" : "bg-brand-green"}`} />
+        <span>
+          {aiEnhanced ? "Generated via AI health reasoning model" : "Derived from deterministic clinical rules"}
+        </span>
+      </div>
     </Card>
   );
 }
