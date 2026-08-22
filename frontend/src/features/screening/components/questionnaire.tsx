@@ -1,33 +1,15 @@
-/**
- * questionnaire.tsx
- * M9.2.3-M9.2.8 ← Full questionnaire flow.
- *
- * Responsibilities:
- *   - Load questions from backend
- *   - Render one question at a time via QuestionRenderer
- *   - Handle answer state via ScreeningContext
- *   - Submit each response to backend on Next
- *   - Navigate previous / next
- *   - Show progress via ProgressBar
- *   - Transition to review step when all questions answered
- *
- * What this does NOT do:
- *   - Risk calculation
- *   - AI inference
- *   - Clinical recommendations
- *   - Final submission (that is ReviewSubmit)
- */
-"use client";
+﻿"use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { useQuestions } from "@/hooks/use-questions";
 import { useSubmitResponse } from "@/hooks/use-screening";
-import { useScreeningContext } from "../screening-context";
 import { validateAnswer } from "../validation";
+import { useScreeningContext } from "../screening-context";
 import { QuestionRenderer } from "./question-renderer";
-import { ProgressBar } from "./progress-bar";
-import { LoadingSpinner } from "@/components/feedback/loading";
-import { ErrorState } from "@/components/feedback/error-state";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils/cn";
 
 export function Questionnaire() {
   const {
@@ -36,234 +18,184 @@ export function Questionnaire() {
     setAnswer,
     markPersisted,
     markError,
-    clearError,
     currentIndex,
     setCurrentIndex,
     setStep,
   } = useScreeningContext();
 
-  const { data: questions, isLoading, isError, refetch } = useQuestions();
+  const { data: questions, isLoading, isError } = useQuestions();
   const submitResponse = useSubmitResponse();
+  const [localError, setLocalError] = useState<string | null>(null);
 
-  // Guard ← session must exist before reaching this step
-  if (!session) {
-    return (
-      <ErrorState
-        title="Session not found"
-        description="No active screening session. Please start over."
-      />
-    );
-  }
-
-  // Loading questions
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <LoadingSpinner size="lg" />
-          <p className="text-sm text-gray-500">Loading screening questions←</p>
-        </div>
+      <div className="max-w-3xl mx-auto py-12 text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="text-body-sm text-muted-foreground">Loading screening questions...</p>
       </div>
     );
   }
 
-  // Questions unavailable
-  if (isError || !questions) {
+  if (isError || !questions || questions.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <div className="w-full max-w-md">
-          <ErrorState
-            title="Questions unavailable"
-            description="We could not load the screening questions. Please try again."
-            action={
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold
-                  text-white hover:bg-blue-700 focus:outline-none focus:ring-2
-                  focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-              >
-                Try Again
-              </button>
-            }
-          />
-        </div>
-      </div>
+      <Card className="max-w-lg mx-auto p-8 text-center space-y-4 my-12">
+        <h2 className="text-h3 font-bold text-foreground">Unable to load screening</h2>
+        <p className="text-body-sm text-muted-foreground">
+          We could not fetch the screening questions. Please check your network connection and try again.
+        </p>
+        <Button onClick={() => window.location.reload()} variant="outline">
+          Retry
+        </Button>
+      </Card>
     );
   }
 
-  // Empty questions ← backend seeding issue
-  if (questions.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-        <ErrorState
-          title="No questions available"
-          description="The screening questionnaire has no questions configured. Please contact support."
-        />
-      </div>
-    );
-  }
+  const sortedQuestions = [...questions].sort((a, b) => a.order - b.order);
+  const total = sortedQuestions.length;
+  const currentQuestion = sortedQuestions[currentIndex];
+  const currentAnswer = answers[currentQuestion.id];
+  const currentValue = currentAnswer?.value ?? "";
 
-  // Sort by order to match backend ordering
-  const sorted = [...questions].sort((a, b) => a.order - b.order);
-  const total = sorted.length;
-  const question = sorted[currentIndex];
-  const localAnswer = answers[question.id];
-  const currentValue = localAnswer?.value ?? "";
-  const currentError = localAnswer?.error ?? null;
-  const isPersisting = submitResponse.isPending;
+  const categories = Array.from(new Set(sortedQuestions.map((q) => q.category)));
 
-  // Validate current answer
-  const validationError = validateAnswer(
-    currentValue,
-    question.answer_type,
-    question.required
-  );
-
-  const isFirst = currentIndex === 0;
-  const isLast = currentIndex === total - 1;
-  const canAdvance = !validationError && currentValue.trim() !== "";
-
-  // Handle answer change
-  function handleChange(value: string) {
-    setAnswer(question.id, value);
-    clearError(question.id);
-  }
-
-  // Submit current response then move forward
   async function handleNext() {
-    if (!canAdvance || isPersisting) return;
+    setLocalError(null);
 
-    // Optimistically clear error
-    clearError(question.id);
+    const validationErr = validateAnswer(
+      currentValue,
+      currentQuestion.answer_type,
+      currentQuestion.required
+    );
 
-    try {
-      await submitResponse.mutateAsync({
-        session_id: session!.id,
-        question_id: question.id,
-        answer: currentValue.trim(),
-      });
+    if (validationErr) {
+      setLocalError(validationErr);
+      return;
+    }
 
-      markPersisted(question.id);
-
-      if (isLast) {
-        setStep("review");
-      } else {
-        setCurrentIndex(currentIndex + 1);
+    if (currentValue.trim() !== "") {
+      try {
+        await submitResponse.mutateAsync({
+          session_id: session!.id,
+          question_id: currentQuestion.id,
+          answer: currentValue.trim(),
+        });
+        markPersisted(currentQuestion.id);
+      } catch {
+        markError(currentQuestion.id, "Failed to save response");
       }
-    } catch {
-      markError(
-        question.id,
-        "Your response could not be saved. Your answer has been preserved. Please retry."
-      );
     }
-  }
 
-  // Navigate backwards ← no API call needed
-  function handleBack() {
-    if (isFirst) {
-      setStep("introduction");
+    if (currentIndex < total - 1) {
+      setCurrentIndex(currentIndex + 1);
     } else {
-      setCurrentIndex(currentIndex - 1);
+      setStep("review");
     }
   }
 
-  // Allow Enter key to advance
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Enter" && canAdvance && !isPersisting) {
-      handleNext();
+  function handleBack() {
+    setLocalError(null);
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+    } else {
+      setStep("introduction");
     }
   }
+
+  const progressPct = Math.round(((currentIndex + 1) / total) * 100);
 
   return (
-    <div
-      className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12"
-      onKeyDown={handleKeyDown}
-    >
-      <div className="w-full max-w-xl">
+    <div className="max-w-4xl mx-auto py-2 space-y-6 animate-in fade-in duration-300">
+      <div className="flex items-center justify-between text-caption font-medium text-muted-foreground border-b border-border pb-4">
+        <div className="flex items-center gap-2">
+          <span className="text-brand-green font-semibold">Patient</span>
+          <span>-</span>
+          <span className="text-primary font-bold bg-primary/10 px-3 py-1 rounded-full">
+            Questions
+          </span>
+          <span>-</span>
+          <span>Review</span>
+          <span>-</span>
+          <span>Complete</span>
+        </div>
+        <div className="text-foreground font-semibold">
+          Progress <span className="text-primary">{currentIndex + 1}</span> / {total}
+        </div>
+      </div>
 
-        {/* Progress */}
-        <div className="mb-6">
-          <ProgressBar current={currentIndex + 1} total={total} />
+      <div className="grid md:grid-cols-4 gap-6">
+        <div className="hidden md:block space-y-1.5">
+          <h4 className="text-overline text-muted-foreground mb-3 px-2">Categories</h4>
+          {categories.map((cat) => {
+            const isCurrentCat = currentQuestion.category === cat;
+            return (
+              <div
+                key={cat}
+                className={cn(
+                  "px-3 py-2 rounded-lg text-body-sm font-medium capitalize transition-colors",
+                  isCurrentCat
+                    ? "bg-white border border-border shadow-xs text-primary font-semibold"
+                    : "text-muted-foreground"
+                )}
+              >
+                {cat.replace(/_/g, " ")}
+              </div>
+            );
+          })}
         </div>
 
-        {/* Question card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 space-y-6">
-
-          {/* Category badge */}
+        <Card className="md:col-span-3 p-6 sm:p-8 border-border/80 shadow-sm flex flex-col justify-between min-h-[420px]">
           <div>
-            <span className="inline-block rounded-full bg-blue-50 px-3 py-1
-              text-xs font-medium text-blue-700 capitalize">
-              {question.category.replace(/_/g, " ")}
-            </span>
-          </div>
-
-          {/* Question + answer input */}
-          <QuestionRenderer
-            question={question}
-            value={currentValue}
-            onChange={handleChange}
-            error={currentError}
-            disabled={isPersisting}
-          />
-
-          {/* Persist error */}
-          {currentError && (
-            <div
-              role="alert"
-              className="rounded-lg bg-red-50 border border-red-200 px-4 py-3
-                text-sm text-red-700"
-            >
-              {currentError}
+            <div className="flex items-center justify-between mb-6">
+              <span className="text-overline text-primary bg-primary/10 px-2.5 py-1 rounded-full capitalize">
+                {currentQuestion.category.replace(/_/g, " ")}
+              </span>
+              <div className="w-24 bg-muted h-2 rounded-full overflow-hidden">
+                <div
+                  className="bg-primary h-full transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
             </div>
-          )}
 
-          {/* Required hint */}
-          {question.required && !currentValue && (
-            <p className="text-xs text-gray-400">
-              * This question is required before continuing.
-            </p>
-          )}
-
-          {/* Navigation */}
-          <div className="flex items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleBack}
-              disabled={isPersisting}
-              className="flex-none rounded-lg border border-gray-300 bg-white px-4 py-2.5
-                text-sm font-medium text-gray-600 hover:bg-gray-50
-                focus:outline-none focus:ring-2 focus:ring-gray-300
-                disabled:opacity-50 disabled:cursor-not-allowed
-                transition-colors duration-150"
-            >
-              ← Back
-            </button>
-
-            <button
-              type="button"
-              onClick={handleNext}
-              disabled={!canAdvance || isPersisting}
-              aria-busy={isPersisting}
-              className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold
-                text-white shadow-sm hover:bg-blue-700
-                focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-                disabled:opacity-50 disabled:cursor-not-allowed
-                transition-colors duration-150"
-            >
-              {isPersisting
-                ? "Saving←"
-                : isLast
-                ? "Review Answers"
-                : "Next ?"}
-            </button>
+            <QuestionRenderer
+              question={currentQuestion}
+              value={currentValue}
+              onChange={(val) => {
+                setLocalError(null);
+                setAnswer(currentQuestion.id, val);
+              }}
+              error={localError}
+            />
           </div>
-        </div>
 
-        {/* Answered count beneath card */}
-        <p className="mt-4 text-center text-xs text-gray-400">
-          {Object.values(answers).filter((a) => a.persisted).length} of {total} answered
-        </p>
+          <div className="pt-8 border-t border-border/60 flex items-center justify-between gap-4 mt-8">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleBack}
+              className="rounded-full px-6"
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" /> Back
+            </Button>
+
+            <div className="flex items-center gap-3">
+              <Button
+                type="button"
+                onClick={handleNext}
+                loading={submitResponse.isPending}
+                className="rounded-full px-8 shadow-sm"
+              >
+                {currentIndex === total - 1 ? "Review Answers" : "Next"}
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div className="flex items-center justify-center gap-2 text-caption text-muted-foreground pt-4">
+        <Shield className="w-4 h-4 text-brand-green" />
+        <span>Your answers are private and secure under strict health data privacy standards.</span>
       </div>
     </div>
   );

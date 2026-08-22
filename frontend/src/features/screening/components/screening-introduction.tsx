@@ -1,141 +1,108 @@
-/**
- * screening-introduction.tsx
- * M9.2.2 - Explains the screening before the first question.
- */
-"use client";
+﻿"use client";
 
 import React from "react";
+import { Clock, FileQuestion, Brain, Sparkles, Shield, ArrowRight, ChevronLeft } from "lucide-react";
 import { useScreeningContext } from "../screening-context";
-
-const WHAT_TO_EXPECT = [
-  "A series of health-related questions covering lifestyle, cardiovascular health, diabetes risk, and respiratory health.",
-  "Each question requires a brief answer - most take only a few seconds.",
-  "You can navigate back to change a previous answer before submitting.",
-  "You will have a chance to review all your answers before final submission.",
-];
-
-const IMPORTANT_NOTICE =
-  "This screening is an informational assessment tool only. It does not constitute a medical diagnosis or replace professional clinical evaluation. Please consult a qualified healthcare professional for medical advice.";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export function ScreeningIntroduction() {
   const { patient, setStep } = useScreeningContext();
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg">
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <div
-            aria-hidden="true"
-            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center
-              rounded-full bg-blue-100 text-blue-600"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-7 w-7"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-              />
-            </svg>
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Health Screening
-          </h1>
+    <div className="max-w-2xl mx-auto py-4 animate-in fade-in duration-300">
+      {/* Stepper Header */}
+      <div className="flex items-center justify-center gap-2 mb-8 text-xs font-medium text-muted-foreground">
+        <span className="text-brand-green font-medium">1. Profile</span>
+        <span>-</span>
+        <span className="flex items-center gap-1.5 text-primary font-semibold bg-primary/10 px-3 py-1 rounded-full">
+          2. Screening Intro
+        </span>
+        <span>-</span>
+        <span>3. Review</span>
+        <span>-</span>
+        <span>4. Assessment</span>
+      </div>
+
+      <Card className="p-6 sm:p-8 shadow-sm border-border/80">
+        <div className="text-center mb-8">
+          <span className="text-caption font-semibold text-primary uppercase tracking-wider bg-primary/10 px-3 py-1 rounded-full">
+            Ready to Begin
+          </span>
+          <h1 className="text-h2 font-bold text-foreground mt-3">Your Health Screening</h1>
           {patient && (
-            <p className="mt-1 text-sm text-gray-500">
-              For{" "}
-              <span className="font-medium text-gray-700">
-                {patient.full_name}
-              </span>
+            <p className="text-body-sm text-muted-foreground mt-1">
+              Screening prepared for <span className="font-semibold text-foreground">{patient.full_name}</span>
             </p>
           )}
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 space-y-6">
-          {/* What is this */}
-          <section aria-labelledby="what-is-this">
-            <h2
-              id="what-is-this"
-              className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3"
-            >
-              What is this screening?
-            </h2>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              Anveksha&apos;s health screening helps identify potential risk
-              factors across key health domains. Your responses are used to
-              generate a personalised risk assessment.
+        {/* Feature Highlights Grid */}
+        <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="p-4 rounded-xl bg-muted/40 border border-border/60">
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <Clock className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold text-body-sm">Time Required</h3>
+            </div>
+            <p className="text-caption text-muted-foreground">Approx. 10 to 15 minutes</p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-muted/40 border border-border/60">
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <FileQuestion className="w-5 h-5 text-primary" />
+              <h3 className="font-semibold text-body-sm">Questions</h3>
+            </div>
+            <p className="text-caption text-muted-foreground">20 to 30 questions</p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-muted/40 border border-border/60">
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <Brain className="w-5 h-5 text-brand-green" />
+              <h3 className="font-semibold text-body-sm">AI-Assisted</h3>
+            </div>
+            <p className="text-caption text-muted-foreground">Contextual explanation & reasoning</p>
+          </div>
+
+          <div className="p-4 rounded-xl bg-muted/40 border border-border/60">
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <Sparkles className="w-5 h-5 text-brand-green" />
+              <h3 className="font-semibold text-body-sm">Actionable</h3>
+            </div>
+            <p className="text-caption text-muted-foreground">Personalized health recommendations</p>
+          </div>
+        </div>
+
+        {/* Disclaimer Notice */}
+        <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4 mb-8 flex gap-3">
+          <Shield className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h4 className="text-caption font-semibold text-amber-800 uppercase tracking-wide">Preventive Health Disclaimer</h4>
+            <p className="text-caption text-amber-900/80 leading-relaxed">
+              This screening is an informational preventive tool and does not constitute a medical diagnosis. Always consult a qualified physician for clinical advice.
             </p>
-          </section>
+          </div>
+        </div>
 
-          {/* What to expect */}
-          <section aria-labelledby="what-to-expect">
-            <h2
-              id="what-to-expect"
-              className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-3"
-            >
-              What to expect
-            </h2>
-            <ul className="space-y-2" role="list">
-              {WHAT_TO_EXPECT.map((item, i) => (
-                <li key={i} className="flex items-start gap-3 text-sm text-gray-600">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center
-                      rounded-full bg-blue-100 text-blue-600 text-xs font-bold"
-                  >
-                    {i + 1}
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {/* Important notice */}
-          <section
-            aria-labelledby="important-notice"
-            className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3"
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setStep("patient-entry")}
+            className="sm:w-1/3 rounded-full h-12"
           >
-            <h2
-              id="important-notice"
-              className="text-xs font-semibold text-amber-800 uppercase tracking-wide mb-1"
-            >
-              Important Notice
-            </h2>
-            <p className="text-xs text-amber-700 leading-relaxed">
-              {IMPORTANT_NOTICE}
-            </p>
-          </section>
-
-          {/* CTA */}
-          <button
+            <ChevronLeft className="w-4 h-4 mr-1" />
+            Back
+          </Button>
+          <Button
             type="button"
             onClick={() => setStep("questionnaire")}
-            className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold
-              text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2
-              focus:ring-blue-500 focus:ring-offset-2 transition-colors duration-150"
+            className="sm:w-2/3 rounded-full h-12 text-body font-medium shadow-sm"
           >
             Begin Screening
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStep("patient-entry")}
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5
-              text-sm font-medium text-gray-600 hover:bg-gray-50 focus:outline-none
-              focus:ring-2 focus:ring-gray-300 transition-colors duration-150"
-          >
-            ← Back
-          </button>
+            <ArrowRight className="w-4 h-4 ml-1" />
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

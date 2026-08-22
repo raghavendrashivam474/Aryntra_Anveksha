@@ -1,14 +1,12 @@
-/**
- * review-submit.tsx
- * M9.2.6 - Review all answers before final submission.
- * M9.2.7 - Handles submission, processing, and completion handoff.
- */
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
+import { Edit3, ArrowRight } from "lucide-react";
 import { useQuestions } from "@/hooks/use-questions";
 import { useCompleteScreening } from "@/hooks/use-screening";
 import { useScreeningContext } from "../screening-context";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export function ReviewSubmit() {
   const {
@@ -23,9 +21,7 @@ export function ReviewSubmit() {
   const completeScreening = useCompleteScreening();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  if (!session || !questions) {
-    return null;
-  }
+  if (!session || !questions) return null;
 
   const sorted = [...questions].sort((a, b) => a.order - b.order);
 
@@ -43,99 +39,74 @@ export function ReviewSubmit() {
       setCompletedSessionId(result.session.id);
       setStep("complete");
     } catch {
-      // Return to review with error - do not strand user on processing
       setStep("review");
-      setSubmitError(
-        "We could not complete the screening. Please try again."
-      );
+      setSubmitError("We could not complete the screening. Please try again.");
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-xl">
+    <div className="max-w-2xl mx-auto py-4 space-y-6 animate-in fade-in duration-300">
+      <div className="text-center space-y-2">
+        <h1 className="text-h2 font-bold text-foreground">Review Your Answers</h1>
+        <p className="text-body-sm text-muted-foreground">
+          Please confirm your responses before generating your assessment.
+        </p>
+      </div>
 
-        {/* Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Review Your Answers
-          </h1>
-          <p className="mt-2 text-sm text-gray-500">
-            Check your responses before submitting. You can edit any answer.
-          </p>
+      {submitError && (
+        <div role="alert" className="rounded-xl bg-danger-muted border border-danger/30 p-4 text-body-sm text-red-700">
+          {submitError}
         </div>
+      )}
 
-        {/* Submit error */}
-        {submitError && (
-          <div
-            role="alert"
-            className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3
-              text-sm text-red-700"
-          >
-            {submitError}
-          </div>
-        )}
+      <Card className="divide-y divide-border/60 border-border/80 shadow-sm overflow-hidden">
+        {sorted.map((q, index) => {
+          const local = answers[q.id];
+          const answered = local?.value?.trim();
 
-        {/* Answer list */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 divide-y divide-gray-100">
-          {sorted.map((q, index) => {
-            const local = answers[q.id];
-            const answered = local?.value?.trim();
-
-            return (
-              <div
-                key={q.id}
-                className="flex items-start justify-between gap-4 px-6 py-4"
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-gray-400 capitalize mb-0.5">
-                    {q.category.replace(/_/g, " ")} - Q{index + 1}
-                  </p>
-                  <p className="text-sm font-medium text-gray-900 leading-snug">
-                    {q.question}
-                  </p>
-                  <p className={`mt-1 text-sm ${answered ? "text-gray-700" : "text-red-500 italic"}`}>
-                    {answered || "No answer provided"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleEdit(index)}
-                  className="shrink-0 text-xs font-medium text-blue-600 hover:text-blue-800
-                    focus:outline-none focus:underline transition-colors"
-                  aria-label={`Edit answer for question ${index + 1}`}
-                >
-                  Edit
-                </button>
+          return (
+            <div key={q.id} className="p-4 sm:p-5 flex items-start justify-between gap-4 hover:bg-muted/20 transition-colors">
+              <div className="space-y-1 flex-1">
+                <span className="text-caption font-semibold text-primary uppercase tracking-wide">
+                  Q{index + 1} - {q.category.replace(/_/g, " ")}
+                </span>
+                <p className="text-body-sm font-medium text-foreground">{q.question}</p>
+                <p className={`text-body-sm font-semibold ${answered ? "text-brand-green" : "text-danger italic"}`}>
+                  {answered || "No response"}
+                </p>
               </div>
-            );
-          })}
-        </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => handleEdit(index)}
+                className="text-primary hover:text-primary-hover shrink-0"
+              >
+                <Edit3 className="w-3.5 h-3.5 mr-1" /> Edit
+              </Button>
+            </div>
+          );
+        })}
+      </Card>
 
-        {/* Actions */}
-        <div className="mt-6 space-y-3">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold
-              text-white shadow-sm hover:bg-blue-700
-              focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-              transition-colors duration-150"
-          >
-            Submit Screening
-          </button>
+      <div className="space-y-3 pt-2">
+        <Button
+          type="button"
+          onClick={handleSubmit}
+          className="w-full rounded-full h-12 text-body font-medium shadow-md"
+        >
+          Looks Good, Submit Screening
+          <ArrowRight className="w-4 h-4 ml-1" />
+        </Button>
 
-          <button
-            type="button"
-            onClick={() => setStep("questionnaire")}
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5
-              text-sm font-medium text-gray-600 hover:bg-gray-50
-              focus:outline-none focus:ring-2 focus:ring-gray-300
-              transition-colors duration-150"
-          >
-            ← Back to Questions
-          </button>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setStep("questionnaire")}
+          className="w-full rounded-full h-11 text-body-sm"
+        >
+          Return to Questionnaire
+        </Button>
       </div>
     </div>
   );

@@ -1,82 +1,53 @@
-/**
- * screening-complete.tsx
- * M9.2.7 � Shown after successful completion.
- * Hands off to M9.3 results experience via sessionId.
- */
 "use client";
 
 import React from "react";
+import { CheckCircle2, Shield, ArrowRight, RotateCcw } from "lucide-react";
 import { useScreeningContext } from "../screening-context";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export function ScreeningComplete() {
   const { completedSessionId } = useScreeningContext();
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md text-center">
-
-        {/* Success icon */}
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-6 flex h-16 w-16 items-center justify-center
-            rounded-full bg-green-100"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-8 w-8 text-green-600"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M5 13l4 4L19 7"
-            />
-          </svg>
+    <div className="max-w-md mx-auto py-12 text-center animate-in fade-in duration-300">
+      <Card className="p-8 space-y-6 shadow-md border-border/80">
+        <div className="w-16 h-16 bg-brand-green/10 text-brand-green rounded-full flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-10 h-10" />
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 space-y-4">
-          <h1 className="text-2xl font-semibold text-gray-900">
-            Screening Completed
-          </h1>
-
-          <p className="text-sm text-gray-600 leading-relaxed">
-            Your responses have been processed and your assessment is ready.
+        <div className="space-y-2">
+          <h1 className="text-h2 font-bold text-foreground">Assessment Ready</h1>
+          <p className="text-body-sm text-muted-foreground">
+            Your health responses have been analyzed and your assessment report is now available.
           </p>
+        </div>
 
-          <div className="rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
-            <p className="text-xs text-amber-700 leading-relaxed">
-              This assessment is an informational screening only and does not
-              constitute a medical diagnosis. Please consult a qualified
-              healthcare professional for medical advice.
-            </p>
-          </div>
+        <div className="rounded-xl bg-amber-500/10 border border-amber-500/20 p-4 text-left flex gap-3">
+          <Shield className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <p className="text-caption text-amber-900/80 leading-relaxed">
+            This report provides preventive health insights and is not a clinical medical diagnosis.
+          </p>
+        </div>
 
-          {/* M9.3 handoff � results page will use sessionId */}
-          <a
-            href={completedSessionId ? `/results?session=${completedSessionId}` : "/results"}
-            className="block w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold
-              text-white shadow-sm hover:bg-blue-700
-              focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
-              transition-colors duration-150 text-center"
-          >
-            View Results
+        <div className="space-y-3">
+          <a href={completedSessionId ? `/results?session=${completedSessionId}` : "/results"} className="block w-full">
+            <Button size="lg" className="w-full rounded-full h-12 text-body font-medium shadow-md">
+              View Health Results & Insights
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
           </a>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => window.location.reload()}
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5
-              text-sm font-medium text-gray-500 hover:bg-gray-50
-              focus:outline-none focus:ring-2 focus:ring-gray-300
-              transition-colors duration-150"
+            className="w-full rounded-full h-11 text-body-sm"
           >
-            Start New Screening
-          </button>
+            <RotateCcw className="w-4 h-4 mr-1.5" /> Start New Screening
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
