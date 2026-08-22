@@ -336,6 +336,7 @@ Aryntra_Anveksha/
 
 ```
 Milestone Roadmap
+```
 Engineering & Core Platform
 ✅ M1 — Project Bootstrap
 ✅ M2 — Domain Foundation
@@ -356,7 +357,7 @@ Product Experience
 Future
 ⏳ M10 — Internal SIH Release / Demo Preparation
 M9.5 — Reports UI
-
+```
 The next planned capability is the user-facing Reports experience.
 
 Existing infrastructure:
