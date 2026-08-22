@@ -28,7 +28,6 @@ Build an AI-assisted preventive health screening platform that is:
 
 Released from the `main` branch at merge commit:
 
-```text
 f7ca3a3
 Merge branch 'feature/m9-4-dashboard'
 
@@ -44,7 +43,8 @@ The next planned development capabilities are:
 
 M9.5 — Reports UI
 M9.6 — Audit UI
-
+---
+```text
 The corresponding backend/API infrastructure already exists for these capabilities.
 
 Current Capabilities
@@ -124,7 +124,10 @@ Audit & Compliance
 ✅ Screening Audit Instrumentation
 ✅ AI Success / Failure / Fallback Auditing
 ⏳ Audit UI
-Features
+
+```
+Features:
+```
 Patient Management
 Patient registration
 Patient profile management
@@ -145,10 +148,11 @@ Provider-agnostic AI architecture
 AI safety validation
 Deterministic fallback behaviour
 AI success/failure tracking
-
+```
 The deterministic screening engine remains the source of truth for risk classification. AI operates as an augmentation layer rather than replacing the deterministic decision system.
 
-Results
+Results:
+```
 Risk assessment presentation
 Assessment summary
 AI-generated insights
@@ -169,7 +173,7 @@ Age distribution
 Screening activity trends
 Chart-ready analytics datasets
 Configurable dashboard time ranges
-
+```
 All dashboard metrics are generated from persisted application data rather than frontend hardcoded values.
 
 Reporting
