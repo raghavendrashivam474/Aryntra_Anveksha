@@ -1,4 +1,4 @@
-﻿import type { Config } from "tailwindcss";
+import type { Config } from "tailwindcss";
 
 const config: Config = {
   // Only process files that actually exist in the project
@@ -22,6 +22,7 @@ const config: Config = {
         surface:    "hsl(var(--surface))",
         muted:      "hsl(var(--muted))",
         "muted-foreground": "hsl(var(--muted-foreground))",
+        "brand-green": "hsl(var(--brand-green))",
 
         // Primary brand
         primary: {
@@ -181,3 +182,4 @@ const config: Config = {
 };
 
 export default config;
+

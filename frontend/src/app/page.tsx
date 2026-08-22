@@ -1,145 +1,64 @@
-/**
- * page.tsx  (Overview / Home)
- *
- * Landing page of the Anveksha application.
- * Shows:
- *   - Navigation to all sections
- *   - Platform capability summary
- *   - Backend health status (via header indicator)
- */
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ClipboardList,
-  Activity,
-  BarChart3,
-  FileText,
-  Shield,
-  ArrowRight,
-} from "lucide-react";
+import { Shield, Brain, Sparkles, Activity } from "lucide-react";
 import { AppLayout } from "@/components/layout";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Overview",
+  title: "Welcome to Anveksha",
 };
 
-const SECTIONS = [
-  {
-    title:       "Screening",
-    description: "Conduct AI-assisted health screenings for patients",
-    href:        "/screening",
-    icon:        ClipboardList,
-    milestone:   "M9.2",
-  },
-  {
-    title:       "Results",
-    description: "View assessment results, risk levels, and AI insights",
-    href:        "/results",
-    icon:        Activity,
-    milestone:   "M9.3",
-  },
-  {
-    title:       "Dashboard",
-    description: "Population analytics, trends, and KPI overview",
-    href:        "/dashboard",
-    icon:        BarChart3,
-    milestone:   "M9.4",
-  },
-  {
-    title:       "Reports",
-    description: "Generate, view, and export health screening reports",
-    href:        "/reports",
-    icon:        FileText,
-    milestone:   "M9.5",
-  },
-  {
-    title:       "Audit",
-    description: "Compliance audit trail and event history",
-    href:        "/audit",
-    icon:        Shield,
-    milestone:   "M9.6",
-  },
-];
-
-export default function OverviewPage() {
+export default function WelcomePage() {
   return (
-    <AppLayout title="Overview">
-      {/* Hero section */}
-      <div className="mb-8">
-        <h2 className="text-h1 font-bold text-foreground">
-          Aryntra Anveksha
-        </h2>
-        <p className="text-body text-muted-foreground mt-2 max-w-2xl">
-          AI-assisted health screening platform. Conduct screenings,
-          assess risk levels with deterministic scoring and AI insights,
-          and generate comprehensive health reports.
+    <AppLayout title="Welcome">
+      <div className="max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[75vh] text-center px-4 animate-in fade-in duration-700 slide-in-from-bottom-4">
+        
+        <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-8 shadow-sm">
+          <Activity className="w-8 h-8" />
+        </div>
+        
+        <h1 className="text-display font-bold mb-4 tracking-tight leading-tight">
+          Understand your health.<br />Take informed next steps.
+        </h1>
+        
+        <p className="text-body-lg text-muted-foreground mb-12 max-w-xl">
+          Complete a guided health screening to receive a personalized risk assessment, AI-assisted insights, and actionable recommendations.
         </p>
-      </div>
+        
+        <div className="grid sm:grid-cols-2 gap-4 w-full max-w-2xl mb-12 text-left">
+          <div className="bg-white p-5 rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-shadow">
+            <Shield className="w-6 h-6 text-brand-green mb-3" />
+            <h3 className="font-semibold mb-1">Preventive Screening</h3>
+            <p className="text-body-sm text-muted-foreground">Identify potential health risks early through structured assessment.</p>
+          </div>
+          <div className="bg-white p-5 rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-shadow">
+            <Brain className="w-6 h-6 text-primary mb-3" />
+            <h3 className="font-semibold mb-1">AI-Assisted Insights</h3>
+            <p className="text-body-sm text-muted-foreground">Understand the &quot;why&quot; behind your results with contextual explanations.</p>
+          </div>
+          <div className="bg-white p-5 rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-shadow">
+            <Sparkles className="w-6 h-6 text-brand-green mb-3" />
+            <h3 className="font-semibold mb-1">Actionable Steps</h3>
+            <p className="text-body-sm text-muted-foreground">Get personalized recommendations tailored to your profile.</p>
+          </div>
+          <div className="bg-white p-5 rounded-2xl border border-border/60 shadow-sm hover:shadow-md transition-shadow">
+            <Shield className="w-6 h-6 text-muted-foreground mb-3" />
+            <h3 className="font-semibold mb-1">Secure & Private</h3>
+            <p className="text-body-sm text-muted-foreground">Your health data is strictly protected under privacy standards.</p>
+          </div>
+        </div>
 
-      {/* Section navigation cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {SECTIONS.map((section) => {
-          const Icon = section.icon;
-          return (
-            <Card
-              key={section.href}
-              className="group hover:shadow-md transition-shadow duration-200"
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                    <Icon
-                      className="h-5 w-5 text-primary"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <span className="text-caption text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                    {section.milestone}
-                  </span>
-                </div>
-                <CardTitle className="mt-3">{section.title}</CardTitle>
-                <CardDescription>{section.description}</CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0">
-                {/*
-                  Use a plain Link styled as a button.
-                  Avoids Radix Slot constraint (asChild requires
-                  exactly one React element child with no siblings).
-                */}
-                <Link
-                  href={section.href}
-                  className={[
-                    "inline-flex w-full items-center justify-center gap-2",
-                    "rounded-md border border-border bg-transparent",
-                    "px-4 h-9 text-label font-medium text-foreground",
-                    "transition-colors duration-150",
-                    "hover:bg-primary hover:text-primary-foreground hover:border-primary",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  ].join(" ")}
-                >
-                  Open {section.title}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* Foundation note */}
-      <div className="mt-8 rounded-xl border border-border bg-muted/40 p-4">
-        <p className="text-body-sm text-muted-foreground">
-          <strong className="text-foreground">M9.1 Foundation established.</strong>{" "}
-          Design system, component library, API integration layer, and application
-          shell are complete. Feature screens (M9.2–M9.6) build on this foundation.
-        </p>
+        <div className="flex flex-col items-center gap-4">
+          <Link href="/screening">
+            <Button size="lg" className="rounded-full px-10 h-14 text-base font-medium shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5">
+              Start Screening
+            </Button>
+          </Link>
+          <p className="text-caption text-muted-foreground flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full">
+            <Shield className="w-3.5 h-3.5" />
+            This is a preventive assessment, not a medical diagnosis.
+          </p>
+        </div>
       </div>
     </AppLayout>
   );

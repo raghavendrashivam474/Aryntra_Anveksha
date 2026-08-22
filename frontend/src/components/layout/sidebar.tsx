@@ -1,190 +1,80 @@
-/**
- * sidebar.tsx
- *
- * Anveksha application navigation sidebar.
- *
- * Contains navigation links for all major sections:
- *   Overview, Screening, Results, Dashboard, Reports, Audit
- *
- * M9.1 establishes the shell.
- * M9.2+ populates each route with real content.
- */
-"use client";
+﻿"use client";
 
-import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  ClipboardList,
-  FileText,
-  BarChart3,
-  Shield,
-  Activity,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { env } from "@/lib/config";
+import { Home, ClipboardList, Clock, FileText, User } from "lucide-react";
+import { cn } from "@/lib/utils/cn";
 
-// ---------------------------------------------------------------------------
-// Navigation item definitions
-// ---------------------------------------------------------------------------
-interface NavItem {
-  label: string;
-  href: string;
-  icon: React.ElementType;
-  description: string;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  {
-    label:       "Overview",
-    href:        "/",
-    icon:        LayoutDashboard,
-    description: "Application overview and health status",
-  },
-  {
-    label:       "Screening",
-    href:        "/screening",
-    icon:        ClipboardList,
-    description: "Run a new patient health screening",
-  },
-  {
-    label:       "Results",
-    href:        "/results",
-    icon:        Activity,
-    description: "View screening results and assessments",
-  },
-  {
-    label:       "Dashboard",
-    href:        "/dashboard",
-    icon:        BarChart3,
-    description: "Analytics and population insights",
-  },
-  {
-    label:       "Reports",
-    href:        "/reports",
-    icon:        FileText,
-    description: "Generate and export health reports",
-  },
-  {
-    label:       "Audit",
-    href:        "/audit",
-    icon:        Shield,
-    description: "Compliance and audit trail",
-  },
+const NAV_ITEMS = [
+  { name: "Home", href: "/", icon: Home },
+  { name: "Screening", href: "/screening", icon: ClipboardList },
+  { name: "History", href: "/dashboard", icon: Clock },
+  { name: "Reports", href: "/reports", icon: FileText },
+  { name: "Profile", href: "/profile", icon: User },
 ];
 
-// ---------------------------------------------------------------------------
-// Sidebar component
-// ---------------------------------------------------------------------------
-interface SidebarProps {
-  collapsed?: boolean;
-  onToggle?: () => void;
-}
-
-export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
+export function Sidebar() {
   const pathname = usePathname();
 
-  const isActive = (href: string): boolean => {
-    if (href === "/") return pathname === "/";
-    return pathname.startsWith(href);
-  };
-
   return (
-    <aside
-      className={cn(
-        "flex flex-col border-r border-border bg-surface",
-        "transition-all duration-200 ease-in-out",
-        "relative shrink-0",
-        collapsed ? "w-16" : "w-64"
-      )}
-      aria-label="Main navigation"
-    >
-      {/* Logo / Brand */}
-      <div className={cn(
-        "flex h-16 items-center border-b border-border px-4 shrink-0",
-        collapsed ? "justify-center" : "gap-3"
-      )}>
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary">
-          <Activity className="h-4 w-4 text-white" aria-hidden="true" />
-        </div>
-        {!collapsed && (
-          <div className="min-w-0">
-            <p className="text-label font-semibold text-foreground truncate">
-              {env.appName}
-            </p>
-            <p className="text-caption text-muted-foreground">
-              v{env.appVersion}
-            </p>
+    <>
+      {/* Desktop Floating Sidebar */}
+      <aside className="hidden md:flex flex-col w-20 fixed inset-y-0 left-0 z-40 bg-transparent py-8 items-center pointer-events-none">
+        <div className="bg-white rounded-full py-6 px-2 flex flex-col gap-6 shadow-sm border border-border h-full max-h-[600px] pointer-events-auto">
+          <div className="flex justify-center pb-4 border-b border-border/60">
+            <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-xl">
+              A
+            </div>
           </div>
-        )}
-      </div>
-
-      {/* Navigation links */}
-      <nav className="flex-1 overflow-y-auto py-4">
-        <ul role="list" className="space-y-0.5 px-2">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href);
-
-            return (
-              <li key={item.href}>
+          <nav className="flex flex-col gap-3 flex-1 items-center">
+            {NAV_ITEMS.map((item) => {
+              const isActive = pathname === item.href || (item.href !== "/" && pathname?.startsWith(item.href));
+              const Icon = item.icon;
+              return (
                 <Link
+                  key={item.href}
                   href={item.href}
-                  title={collapsed ? item.label : undefined}
-                  aria-label={item.label}
-                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center rounded-lg px-3 py-2.5 gap-3",
-                    "text-body-sm font-medium transition-colors duration-150",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    active
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    collapsed && "justify-center px-2"
+                    "w-12 h-12 flex items-center justify-center rounded-full transition-all duration-200 group relative",
+                    isActive 
+                      ? "bg-primary text-primary-foreground shadow-md" 
+                      : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
                   )}
                 >
-                  <Icon
-                    className={cn("h-5 w-5 shrink-0", active && "text-primary")}
-                    aria-hidden="true"
-                  />
-                  {!collapsed && (
-                    <span className="truncate">{item.label}</span>
-                  )}
+                  <Icon className="w-5 h-5" />
+                  <span className="sr-only">{item.name}</span>
+                  <div className="absolute left-14 bg-foreground text-background text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
+                    {item.name}
+                  </div>
                 </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      {/* Collapse toggle button */}
-      {onToggle && (
-        <div className="border-t border-border p-2">
-          <button
-            onClick={onToggle}
-            className={cn(
-              "flex w-full items-center rounded-lg px-3 py-2 gap-3",
-              "text-caption text-muted-foreground hover:bg-muted hover:text-foreground",
-              "transition-colors duration-150",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              collapsed && "justify-center px-2"
-            )}
-            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-          >
-            {collapsed ? (
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <>
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                <span>Collapse</span>
-              </>
-            )}
-          </button>
+              );
+            })}
+          </nav>
         </div>
-      )}
-    </aside>
+      </aside>
+
+      {/* Mobile Bottom Nav */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border flex justify-around items-center h-16 pb-safe">
+        {NAV_ITEMS.slice(0, 4).map((item) => {
+          const isActive = pathname === item.href || (item.href !== "/" && pathname?.startsWith(item.href));
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors",
+                isActive ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              <div className={cn("p-1 rounded-full", isActive && "bg-primary/10")}>
+                <Icon className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] font-medium">{item.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
   );
 }

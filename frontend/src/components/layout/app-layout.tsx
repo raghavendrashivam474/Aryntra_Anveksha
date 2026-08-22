@@ -1,85 +1,29 @@
-/**
- * app-layout.tsx
- *
- * Root application layout.
- * Composes: Sidebar + Header + Main content area
- *
- *  ┌────────────────────────────────────────────┐
- *  │                  Header                    │
- *  ├──────────────┬─────────────────────────────┤
- *  │              │                             │
- *  │   Sidebar    │       {children}            │
- *  │              │                             │
- *  └──────────────┴─────────────────────────────┘
- *
- * Mobile: sidebar becomes a slide-in drawer.
- * Tablet: sidebar collapses to icon-only.
- * Desktop: sidebar fully expanded.
- */
-"use client";
-
-import * as React from "react";
+import { ReactNode } from "react";
 import { Sidebar } from "./sidebar";
-import { Header } from "./header";
+import { cn } from "@/lib/utils/cn";
 
 interface AppLayoutProps {
-  children: React.ReactNode;
-  /** Page title shown in the header */
+  children: ReactNode;
   title?: string;
+  className?: string;
 }
 
-export function AppLayout({ children, title }: AppLayoutProps) {
-  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen]     = React.useState(false);
-
+export function AppLayout({ children, className }: AppLayoutProps) {
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      {/* ----------------------------------------------------------------
-       * Desktop Sidebar
-       * Hidden on mobile - shown on md+ screens
-       * --------------------------------------------------------------- */}
-      <div className="hidden md:flex">
-        <Sidebar
-          collapsed={sidebarCollapsed}
-          onToggle={() => setSidebarCollapsed((prev) => !prev)}
-        />
-      </div>
-
-      {/* ----------------------------------------------------------------
-       * Mobile Sidebar Overlay
-       * --------------------------------------------------------------- */}
-      {mobileMenuOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-40 bg-black/40 md:hidden"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-          {/* Drawer */}
-          <div className="fixed inset-y-0 left-0 z-50 md:hidden">
-            <Sidebar />
-          </div>
-        </>
-      )}
-
-      {/* ----------------------------------------------------------------
-       * Main content area
-       * --------------------------------------------------------------- */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <Header
-          title={title}
-          onMenuToggle={() => setMobileMenuOpen((prev) => !prev)}
-        />
-
-        {/* Scrollable page content */}
-        <main
-          id="main-content"
-          className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8"
-        >
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      <Sidebar />
+      <main 
+        id="main-content"
+        className={cn(
+          "flex-1 flex flex-col md:ml-20 min-h-screen w-full transition-all",
+          "pb-20 md:pb-0", // Space for mobile nav
+          className
+        )}
+      >
+        <div className="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6 lg:p-8 pt-8 md:pt-12">
           {children}
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
