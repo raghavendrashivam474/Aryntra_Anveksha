@@ -292,7 +292,7 @@ v0.9.4
 Aryntra Anveksha v0.9.4 — M9.4 Dashboard Analytics
 
 The release includes:
-
+```
 Dashboard analytics API
 Dashboard frontend
 KPI summary
@@ -333,6 +333,8 @@ Aryntra_Anveksha/
 │   └── planning/
 │
 └── LICENSE
+
+```
 Milestone Roadmap
 Engineering & Core Platform
 ✅ M1 — Project Bootstrap
